@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DSP Voice Changer & Equalizer | Tugas Akhir Pemrosesan Sinyal Digital</title>
+  <title>Web Voice Changer & Audio Equalizer</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -46,20 +46,10 @@
         </div>
         <div>
           <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
-            DSP Web Voice Changer
-            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">v2.0 Client-Side</span>
+            Web Voice Changer
           </h1>
-          <p class="text-xs text-slate-400">Tugas Akhir Pemrosesan Sinyal Digital • Konvolusi, Kausalitas & FFT</p>
+          <p class="text-xs text-slate-400">Real-Time Audio Effects & Equalizer</p>
         </div>
-      </div>
-
-      <div class="flex items-center space-x-2">
-        <button id="btnTeoriModal" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5 shadow-sm">
-          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          Rumus & Teori DSP
-        </button>
       </div>
     </div>
   </header>
@@ -156,9 +146,18 @@
           </div>
           <span class="text-xs px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800/50">Sebelum Filter</span>
         </div>
-        <div class="relative h-44 sm:h-52 w-full bg-slate-950/80 rounded-xl overflow-hidden border border-slate-800/80">
-          <canvas id="canvasInputSpectrum" class="w-full h-full block"></canvas>
-          <div class="absolute bottom-1 right-2 text-[10px] text-slate-500 font-mono">0 Hz — 20 kHz</div>
+        <div class="relative w-full bg-slate-950/80 rounded-xl overflow-hidden border border-slate-800/80 flex flex-col">
+          <div class="relative h-40 sm:h-48 w-full">
+            <canvas id="canvasInputSpectrum" class="w-full h-full block"></canvas>
+          </div>
+          <div class="px-3 py-1 bg-slate-950 border-t border-slate-800/80 flex justify-between items-center text-[10px] text-slate-400 font-mono select-none">
+            <span class="text-cyan-400 font-bold">0 Hz</span>
+            <span>500 Hz</span>
+            <span>2 kHz</span>
+            <span>6 kHz</span>
+            <span>12 kHz</span>
+            <span class="text-slate-300 font-bold">20 kHz</span>
+          </div>
         </div>
         <p class="text-[11px] text-slate-400 mt-2">
           Representasi FFT sinyal suara mentah langsung dari mikrofon/file input.
@@ -174,9 +173,18 @@
           </div>
           <span class="text-xs px-2 py-0.5 rounded bg-violet-950 text-violet-300 border border-violet-800/50">Setelah Filter & EQ</span>
         </div>
-        <div class="relative h-44 sm:h-52 w-full bg-slate-950/80 rounded-xl overflow-hidden border border-slate-800/80">
-          <canvas id="canvasOutputSpectrum" class="w-full h-full block"></canvas>
-          <div class="absolute bottom-1 right-2 text-[10px] text-slate-500 font-mono">0 Hz — 20 kHz</div>
+        <div class="relative w-full bg-slate-950/80 rounded-xl overflow-hidden border border-slate-800/80 flex flex-col">
+          <div class="relative h-40 sm:h-48 w-full">
+            <canvas id="canvasOutputSpectrum" class="w-full h-full block"></canvas>
+          </div>
+          <div class="px-3 py-1 bg-slate-950 border-t border-slate-800/80 flex justify-between items-center text-[10px] text-slate-400 font-mono select-none">
+            <span class="text-violet-400 font-bold">0 Hz</span>
+            <span>500 Hz</span>
+            <span>2 kHz</span>
+            <span>6 kHz</span>
+            <span>12 kHz</span>
+            <span class="text-slate-300 font-bold">20 kHz</span>
+          </div>
         </div>
         <p class="text-[11px] text-slate-400 mt-2">
           Respon frekuensi terkonvolusi dengan filter kausal, efek echo/delay, dan 5-band EQ.
@@ -536,7 +544,7 @@
 
   <!-- Footer -->
   <footer class="border-t border-slate-800/80 bg-slate-950 py-4 text-center text-xs text-slate-500">
-    Proyek Tugas Akhir Pemrosesan Sinyal Digital • Dibuat dengan Web Audio API & HTML5 Canvas
+    Web Voice Changer & Equalizer • Built with Web Audio API & HTML5 Canvas
   </footer>
 
   <!-- Scripts -->

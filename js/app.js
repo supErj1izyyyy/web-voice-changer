@@ -301,15 +301,17 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // -------------------------------------------------------------
-  // Teori & Rumus Modal Toggle
+  // Teori & Rumus Modal Toggle (Optional)
   // -------------------------------------------------------------
-  const openModal = () => modalTeori.classList.remove('hidden');
-  const closeModal = () => modalTeori.classList.add('hidden');
+  const openModal = () => modalTeori && modalTeori.classList.remove('hidden');
+  const closeModal = () => modalTeori && modalTeori.classList.add('hidden');
 
-  btnTeoriModal.addEventListener('click', openModal);
-  btnCloseModal.addEventListener('click', closeModal);
-  btnCloseModalBtn.addEventListener('click', closeModal);
-  modalTeori.addEventListener('click', (e) => {
-    if (e.target === modalTeori) closeModal();
-  });
+  if (btnTeoriModal) btnTeoriModal.addEventListener('click', openModal);
+  if (btnCloseModal) btnCloseModal.addEventListener('click', closeModal);
+  if (btnCloseModalBtn) btnCloseModalBtn.addEventListener('click', closeModal);
+  if (modalTeori) {
+    modalTeori.addEventListener('click', (e) => {
+      if (e.target === modalTeori) closeModal();
+    });
+  }
 });
