@@ -30,8 +30,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const labelRecord = document.getElementById('labelRecord');
   const btnDownloadRecord = document.getElementById('btnDownloadRecord');
 
-  // Preset Buttons
+  // Preset Buttons & Pitch Shifter Fine-Tune
   const presetButtons = document.querySelectorAll('.preset-btn');
+  const sliderPitchFactor = document.getElementById('sliderPitchFactor');
+  const pitchFactorVal = document.getElementById('pitchFactorVal');
 
   // Effects Controls
   const toggleEcho = document.getElementById('toggleEcho');
@@ -166,6 +168,15 @@ document.addEventListener('DOMContentLoaded', () => {
   // -------------------------------------------------------------
   // Preset Voice Changer Buttons
   // -------------------------------------------------------------
+  const presetPitchDefaults = {
+    normal: 1.00,
+    female: 1.21,
+    male: 0.85,
+    robot: 1.00,
+    jokowi: 1.03,
+    prabowo: 0.88,
+  };
+
   presetButtons.forEach((btn) => {
     btn.addEventListener('click', async () => {
       await ensureEngineReady();
@@ -175,9 +186,27 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.classList.add('active');
 
       dsp.effects.setPreset(preset);
+
+      // Sinkronkan slider pitch fine-tune sesuai preset aktif
+      if (presetPitchDefaults[preset] !== undefined && sliderPitchFactor) {
+        const factor = presetPitchDefaults[preset];
+        sliderPitchFactor.value = factor;
+        pitchFactorVal.textContent = `×${factor.toFixed(2)}`;
+      }
+
       console.log('[Preset Aktif]:', preset);
     });
   });
+
+  // Listener interaktif untuk slider fine-tune pitch shifter
+  if (sliderPitchFactor) {
+    sliderPitchFactor.addEventListener('input', async (e) => {
+      await ensureEngineReady();
+      const factor = parseFloat(e.target.value);
+      pitchFactorVal.textContent = `×${factor.toFixed(2)}`;
+      dsp.effects.setPitchFactor(factor);
+    });
+  }
 
   // -------------------------------------------------------------
   // Audio Effects Sliders & Toggles (Delay & Echo)
