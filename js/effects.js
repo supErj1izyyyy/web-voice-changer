@@ -1,8 +1,9 @@
 /**
  * Effects Engine
  * Mengimplementasikan:
- * 1. Efek Audio Kausal: Delay & Echo
- * 2. Voice Changer Presets: Normal, Robot (Ring Mod), Male, Female, Pak Jokowi, Pak Prabowo
+ * 1. Time-Domain Pitch Shifting (TD-PSOLA Dual Delay Line Crossfade)
+ * 2. Efek Audio Kausal: Delay & Echo dengan Damping Filter
+ * 3. Voice Changer Presets: Normal, Robot (Ring Mod), Male, Female, Pak Jokowi, Pak Prabowo
  */
 class EffectsEngine {
   constructor(audioCtx) {
@@ -130,7 +131,62 @@ class EffectsEngine {
   }
 
   /* ==========================================================
-     2. VOICE CHANGER PRESETS (Formant Shaping & Modulasi)
+     2. TIME-DOMAIN PITCH SHIFTER ALGORITHM (TD-PSOLA CROSSFADE)
+     ========================================================== */
+  /**
+   * Membuat node pergeseran nada (Pitch Shifter) waktu-nyata
+   * Menggunakan 2 garis tunda (dual delay lines) yang dibaca dengan kemiringan berlawanan fase
+   * dan di-crossfade dengan jendela segitiga (triangular window) agar tidak ada artefak klik/lompatan.
+   * @param {number} factor - Rasio pitch (misal: 1.40 = perempuan, 0.76 = laki-laki)
+   */
+  createPitchShifter(factor = 1.0) {
+    const L = 16384; // Circular buffer length
+    const W = 2048;  // Window grain size
+    const buf = new Float32Array(L);
+    let w = 0;
+    let phase = 0;
+
+    const node = this.audioCtx.createScriptProcessor(4096, 1, 1);
+    node._factor = factor;
+
+    function readAt(pos) {
+      const p = ((pos % L) + L) % L;
+      const i = Math.floor(p);
+      const f = p - i;
+      const a = buf[i];
+      const b = buf[(i + 1) % L];
+      return a + (b - a) * f;
+    }
+
+    node.onaudioprocess = (e) => {
+      const inp = e.inputBuffer.getChannelData(0);
+      const out = e.outputBuffer.getChannelData(0);
+      const slope = 1 - node._factor;
+      const D = 1024 + W * Math.abs(slope) + 64;
+
+      for (let n = 0; n < inp.length; n++) {
+        buf[w] = inp[n];
+        const p1 = phase;
+        let p2 = phase + W / 2;
+        if (p2 >= W) p2 -= W;
+
+        const g1 = 1 - Math.abs((2 * p1) / W - 1);
+        const g2 = 1 - Math.abs((2 * p2) / W - 1);
+
+        // Pengali gain 1.4x untuk mengkompensasi reduksi RMS akibat pembatalan fasa crossfade
+        out[n] = 1.4 * (g1 * readAt(w - (D + p1 * slope)) + g2 * readAt(w - (D + p2 * slope)));
+
+        w = (w + 1) % L;
+        phase++;
+        if (phase >= W) phase = 0;
+      }
+    };
+
+    return node;
+  }
+
+  /* ==========================================================
+     3. VOICE CHANGER PRESETS (Pitch Shifter + Formant Shaping)
      ========================================================== */
   
   clearPresetNodes() {
@@ -143,7 +199,10 @@ class EffectsEngine {
     }
 
     this.activePresetNodes.forEach((node) => {
-      try { node.disconnect(); } catch (e) {}
+      try {
+        if (node.onaudioprocess) node.onaudioprocess = null;
+        node.disconnect();
+      } catch (e) {}
     });
     this.activePresetNodes = [];
     try { this.presetInputNode.disconnect(); } catch (e) {}
@@ -177,15 +236,118 @@ class EffectsEngine {
   }
 
   /**
-   * Preset Normal: Passthrough langsung
+   * Preset Normal: Passthrough langsung tanpa manipulasi nada
    */
   applyNormalPreset() {
     this.presetInputNode.connect(this.presetOutputNode);
   }
 
   /**
+   * Preset Perempuan (Female Voice - Natural & Jelas):
+   * 1. Time-Domain Pitch Shifting x1.40: menaikkan frekuensi dasar (f0) dari 120-140Hz ke kisaran 170-195Hz.
+   * 2. Low-cut / Low-shelf filter: membuang resonansi berat dada pria pada 60-200Hz.
+   * 3. Formant presence filter: memperkuat frekuensi 2.2kHz dan 4kHz agar feminin, jernih, dan tidak cempreng/kartun.
+   * 4. Makeup gain: memastikan output suara keras dan lantang.
+   */
+  applyFemalePreset() {
+    // 1. Pitch Shifter Node: Geser nada sebesar x1.40
+    const pitchNode = this.createPitchShifter(1.40);
+
+    // 2. High-Pass filter untuk memangkas getaran dada rendah
+    const highpass = this.audioCtx.createBiquadFilter();
+    highpass.type = 'highpass';
+    highpass.frequency.setValueAtTime(170, this.audioCtx.currentTime);
+    highpass.Q.setValueAtTime(0.7, this.audioCtx.currentTime);
+
+    // 3. Low Shelf Cut pada 250 Hz agar vokal ramping dan bersih
+    const lowShelf = this.audioCtx.createBiquadFilter();
+    lowShelf.type = 'lowshelf';
+    lowShelf.frequency.setValueAtTime(250, this.audioCtx.currentTime);
+    lowShelf.gain.setValueAtTime(-3.0, this.audioCtx.currentTime);
+
+    // 4. Formant F2 Peaking Filter (~2200 Hz)
+    const f2Filter = this.audioCtx.createBiquadFilter();
+    f2Filter.type = 'peaking';
+    f2Filter.frequency.setValueAtTime(2200, this.audioCtx.currentTime);
+    f2Filter.Q.setValueAtTime(1.8, this.audioCtx.currentTime);
+    f2Filter.gain.setValueAtTime(2.5, this.audioCtx.currentTime);
+
+    // 5. Formant Presence Boost (~4000 Hz) untuk artikulasi vokal wanita yang jelas
+    const presenceFilter = this.audioCtx.createBiquadFilter();
+    presenceFilter.type = 'peaking';
+    presenceFilter.frequency.setValueAtTime(4000, this.audioCtx.currentTime);
+    presenceFilter.Q.setValueAtTime(1.2, this.audioCtx.currentTime);
+    presenceFilter.gain.setValueAtTime(4.5, this.audioCtx.currentTime);
+
+    // 6. High-Shelf (+2 dB pada 10 kHz) untuk hembusan udara (breathiness) alami
+    const airFilter = this.audioCtx.createBiquadFilter();
+    airFilter.type = 'highshelf';
+    airFilter.frequency.setValueAtTime(10000, this.audioCtx.currentTime);
+    airFilter.gain.setValueAtTime(2.0, this.audioCtx.currentTime);
+
+    // 7. Makeup Gain Kompensasi Output
+    const makeupGain = this.audioCtx.createGain();
+    makeupGain.gain.setValueAtTime(1.4, this.audioCtx.currentTime);
+
+    // Hubungkan rantai DSP
+    this.presetInputNode.connect(pitchNode);
+    pitchNode.connect(highpass);
+    highpass.connect(lowShelf);
+    lowShelf.connect(f2Filter);
+    f2Filter.connect(presenceFilter);
+    presenceFilter.connect(airFilter);
+    airFilter.connect(makeupGain);
+    makeupGain.connect(this.presetOutputNode);
+
+    this.activePresetNodes.push(pitchNode, highpass, lowShelf, f2Filter, presenceFilter, airFilter, makeupGain);
+  }
+
+  /**
+   * Preset Laki-Laki (Deep Male Formant & Pitch Shifting):
+   * 1. Pitch Shifter x0.76: menurunkan frekuensi dasar ke kisaran 85-115Hz.
+   * 2. Penguatan resonansi dada (100-250Hz) untuk kesan berwibawa dan dalam.
+   */
+  applyMalePreset() {
+    // 1. Pitch Shifter Node: Turunkan nada ke x0.76
+    const pitchNode = this.createPitchShifter(0.76);
+
+    // 2. Resonansi dada (Chest resonance boost)
+    const chestFilter = this.audioCtx.createBiquadFilter();
+    chestFilter.type = 'peaking';
+    chestFilter.frequency.setValueAtTime(120, this.audioCtx.currentTime);
+    chestFilter.Q.setValueAtTime(1.5, this.audioCtx.currentTime);
+    chestFilter.gain.setValueAtTime(4.0, this.audioCtx.currentTime);
+
+    // 3. Formant Low-Mid boost (~300 Hz)
+    const f1Filter = this.audioCtx.createBiquadFilter();
+    f1Filter.type = 'peaking';
+    f1Filter.frequency.setValueAtTime(300, this.audioCtx.currentTime);
+    f1Filter.Q.setValueAtTime(1.8, this.audioCtx.currentTime);
+    f1Filter.gain.setValueAtTime(3.0, this.audioCtx.currentTime);
+
+    // 4. Lowpass filter lembut untuk meredam kecerahan berlebih
+    const lowpass = this.audioCtx.createBiquadFilter();
+    lowpass.type = 'lowpass';
+    lowpass.frequency.setValueAtTime(4500, this.audioCtx.currentTime);
+
+    // 5. Makeup Gain
+    const makeupGain = this.audioCtx.createGain();
+    makeupGain.gain.setValueAtTime(1.3, this.audioCtx.currentTime);
+
+    // Hubungkan berjenjang
+    this.presetInputNode.connect(pitchNode);
+    pitchNode.connect(chestFilter);
+    chestFilter.connect(f1Filter);
+    f1Filter.connect(lowpass);
+    lowpass.connect(makeupGain);
+    makeupGain.connect(this.presetOutputNode);
+
+    this.activePresetNodes.push(pitchNode, chestFilter, f1Filter, lowpass, makeupGain);
+  }
+
+  /**
    * Preset Robot:
-   * Menggunakan Ring Modulation (Amplitude Modulation dengan carrier sinus/kotak ~50 Hz)
+   * Menggunakan Ring Modulation (Amplitude Modulation dengan carrier sinus/sawtooth ~45-55 Hz)
    * Ditambah comb filter pendek untuk resonansi logam robotik.
    */
   applyRobotPreset() {
@@ -193,10 +355,10 @@ class EffectsEngine {
     const ringModGain = this.audioCtx.createGain();
     ringModGain.gain.value = 0.0;
 
-    // 2. Carrier Oscillator (55 Hz - frekuensi suara robotik khas)
+    // 2. Carrier Oscillator (45 Hz - frekuensi sideband robotik optimal)
     this.carrierOscillator = this.audioCtx.createOscillator();
-    this.carrierOscillator.type = 'sawtooth';
-    this.carrierOscillator.frequency.setValueAtTime(55, this.audioCtx.currentTime);
+    this.carrierOscillator.type = 'sine';
+    this.carrierOscillator.frequency.setValueAtTime(45, this.audioCtx.currentTime);
 
     // Hubungkan carrier ke gain modulator
     this.carrierOscillator.connect(ringModGain.gain);
@@ -217,112 +379,47 @@ class EffectsEngine {
     robotFilter.frequency.setValueAtTime(1200, this.audioCtx.currentTime);
     robotFilter.Q.setValueAtTime(1.5, this.audioCtx.currentTime);
 
-    // Hubungkan: Input -> ringModGain -> combDelay -> robotFilter -> Output
+    // 5. Makeup Gain agar output robot setara
+    const makeupGain = this.audioCtx.createGain();
+    makeupGain.gain.setValueAtTime(1.8, this.audioCtx.currentTime);
+
+    // Hubungkan: Input -> ringModGain -> combDelay -> robotFilter -> makeupGain -> Output
     this.presetInputNode.connect(ringModGain);
     ringModGain.connect(combDelay);
     combDelay.connect(robotFilter);
-    robotFilter.connect(this.presetOutputNode);
+    robotFilter.connect(makeupGain);
+    makeupGain.connect(this.presetOutputNode);
 
-    this.activePresetNodes.push(ringModGain, combDelay, combFeedback, robotFilter);
+    this.activePresetNodes.push(ringModGain, combDelay, combFeedback, robotFilter, makeupGain);
   }
 
   /**
-   * Preset Laki-Laki (Deep Male Formant Shaping):
-   * Meningkatkan resonansi nada rendah (fundamental vokal pria 100-180 Hz)
-   * dan memotong frekuensi tinggi agar terdengar lebih berat dan dalam.
-   */
-  applyMalePreset() {
-    // 1. Resonansi dada (Chest resonance boost)
-    const chestFilter = this.audioCtx.createBiquadFilter();
-    chestFilter.type = 'peaking';
-    chestFilter.frequency.setValueAtTime(140, this.audioCtx.currentTime);
-    chestFilter.Q.setValueAtTime(1.8, this.audioCtx.currentTime);
-    chestFilter.gain.setValueAtTime(9.0, this.audioCtx.currentTime); // +9dB
-
-    // 2. Formant F1 Male boost (~450 Hz)
-    const f1Filter = this.audioCtx.createBiquadFilter();
-    f1Filter.type = 'peaking';
-    f1Filter.frequency.setValueAtTime(450, this.audioCtx.currentTime);
-    f1Filter.Q.setValueAtTime(2.0, this.audioCtx.currentTime);
-    f1Filter.gain.setValueAtTime(4.0, this.audioCtx.currentTime);
-
-    // 3. Lowpass filter untuk meredam kecerahan vokal wanita
-    const lowpass = this.audioCtx.createBiquadFilter();
-    lowpass.type = 'lowpass';
-    lowpass.frequency.setValueAtTime(3200, this.audioCtx.currentTime);
-
-    // Hubungkan berjenjang
-    this.presetInputNode.connect(chestFilter);
-    chestFilter.connect(f1Filter);
-    f1Filter.connect(lowpass);
-    lowpass.connect(this.presetOutputNode);
-
-    this.activePresetNodes.push(chestFilter, f1Filter, lowpass);
-  }
-
-  /**
-   * Preset Perempuan (Female Formant Shaping):
-   * Memotong frekuensi rendah vokal pria (<220 Hz)
-   * Menekankan formant F2 dan F3 (~2.5 kHz dan 4.5 kHz) untuk timbre tinggi/feminin.
-   */
-  applyFemalePreset() {
-    // 1. High-Pass filter untuk membuang nada rendah pria
-    const highpass = this.audioCtx.createBiquadFilter();
-    highpass.type = 'highpass';
-    highpass.frequency.setValueAtTime(240, this.audioCtx.currentTime);
-    highpass.Q.setValueAtTime(0.7, this.audioCtx.currentTime);
-
-    // 2. Female Formant F2 boost (~2200 Hz)
-    const f2Filter = this.audioCtx.createBiquadFilter();
-    f2Filter.type = 'peaking';
-    f2Filter.frequency.setValueAtTime(2200, this.audioCtx.currentTime);
-    f2Filter.Q.setValueAtTime(2.0, this.audioCtx.currentTime);
-    f2Filter.gain.setValueAtTime(7.0, this.audioCtx.currentTime);
-
-    // 3. Female Formant Air / Clarity (~5000 Hz)
-    const airFilter = this.audioCtx.createBiquadFilter();
-    airFilter.type = 'peaking';
-    airFilter.frequency.setValueAtTime(5000, this.audioCtx.currentTime);
-    airFilter.Q.setValueAtTime(1.5, this.audioCtx.currentTime);
-    airFilter.gain.setValueAtTime(5.0, this.audioCtx.currentTime);
-
-    this.presetInputNode.connect(highpass);
-    highpass.connect(f2Filter);
-    f2Filter.connect(airFilter);
-    airFilter.connect(this.presetOutputNode);
-
-    this.activePresetNodes.push(highpass, f2Filter, airFilter);
-  }
-
-  /**
-   * Preset Pak Jokowi (DSP Formant Shaping):
+   * Preset Pak Jokowi (DSP Formant & Pitch Shaping):
    * Karakteristik:
-   * - Suara santai, intonasi tenang
-   * - Sedikit nasal resonance (~1.6 kHz - 2.4 kHz)
-   * - Meredam frekuensi ultra-bass yang berat agar lebih terdengar natural dan ramah
+   * - Pitch sedikit dinaikkan halus (x1.04) agar lebih santai dan ringan
+   * - Sedikit nasal resonance (~1.8 kHz)
+   * - Meredam frekuensi ultra-bass yang berat agar lebih terdengar natural
    * - Dynamics Compressor untuk perataan volume bicara santai.
    */
   applyJokowiPreset() {
-    // 1. Gentle low cut untuk mengurangi resonansi dada berlebih
+    const pitchNode = this.createPitchShifter(1.04);
+
     const lowCut = this.audioCtx.createBiquadFilter();
     lowCut.type = 'highpass';
     lowCut.frequency.setValueAtTime(130, this.audioCtx.currentTime);
 
-    // 2. Nasal/Vocal tract formant shaping (~1800 Hz)
     const nasalFilter = this.audioCtx.createBiquadFilter();
     nasalFilter.type = 'peaking';
     nasalFilter.frequency.setValueAtTime(1850, this.audioCtx.currentTime);
     nasalFilter.Q.setValueAtTime(2.5, this.audioCtx.currentTime);
-    nasalFilter.gain.setValueAtTime(6.5, this.audioCtx.currentTime);
+    nasalFilter.gain.setValueAtTime(6.0, this.audioCtx.currentTime);
 
-    // 3. Slight midrange scoop di 600 Hz untuk karakter artikulasi santai
     const scoopFilter = this.audioCtx.createBiquadFilter();
     scoopFilter.type = 'peaking';
     scoopFilter.frequency.setValueAtTime(650, this.audioCtx.currentTime);
     scoopFilter.Q.setValueAtTime(1.8, this.audioCtx.currentTime);
-    scoopFilter.gain.setValueAtTime(-3.5, this.audioCtx.currentTime);
+    scoopFilter.gain.setValueAtTime(-3.0, this.audioCtx.currentTime);
 
-    // 4. Dynamics Compressor (suara stabil dan tenang)
     const compressor = this.audioCtx.createDynamicsCompressor();
     compressor.threshold.setValueAtTime(-24, this.audioCtx.currentTime);
     compressor.knee.setValueAtTime(30, this.audioCtx.currentTime);
@@ -330,55 +427,58 @@ class EffectsEngine {
     compressor.attack.setValueAtTime(0.01, this.audioCtx.currentTime);
     compressor.release.setValueAtTime(0.25, this.audioCtx.currentTime);
 
-    this.presetInputNode.connect(lowCut);
+    const makeupGain = this.audioCtx.createGain();
+    makeupGain.gain.setValueAtTime(1.2, this.audioCtx.currentTime);
+
+    this.presetInputNode.connect(pitchNode);
+    pitchNode.connect(lowCut);
     lowCut.connect(nasalFilter);
     nasalFilter.connect(scoopFilter);
     scoopFilter.connect(compressor);
-    compressor.connect(this.presetOutputNode);
+    compressor.connect(makeupGain);
+    makeupGain.connect(this.presetOutputNode);
 
-    this.activePresetNodes.push(lowCut, nasalFilter, scoopFilter, compressor);
+    this.activePresetNodes.push(pitchNode, lowCut, nasalFilter, scoopFilter, compressor, makeupGain);
   }
 
   /**
-   * Preset Pak Prabowo (DSP Formant Shaping):
+   * Preset Pak Prabowo (DSP Formant & Pitch Shaping):
    * Karakteristik:
-   * - Nada suara berwibawa, tegas dan menggelegar
-   * - Penguatan resonansi dada rendah yang tebal (160 Hz - 260 Hz)
-   * - Penguatan kehadiran vokal berorasi (presence di ~3.0 kHz)
-   * - Soft-clipping saturation (WaveShaper) untuk menambah wibawa dan saturasi mikrofon pidato.
+   * - Pitch diturunkan (x0.82) untuk kesan berat, mantap, dan berbobot
+   * - Resonansi dada rendah yang tebal (180 Hz - 260 Hz)
+   * - Kehadiran vokal berorasi (presence di ~2.9 kHz)
+   * - Soft-clipping saturation (WaveShaper tanh) untuk wibawa orasi.
    */
   applyPrabowoPreset() {
-    // 1. Resonansi dada tegas (Chest boom)
+    const pitchNode = this.createPitchShifter(0.82);
+
     const deepChest = this.audioCtx.createBiquadFilter();
     deepChest.type = 'peaking';
     deepChest.frequency.setValueAtTime(190, this.audioCtx.currentTime);
     deepChest.Q.setValueAtTime(1.5, this.audioCtx.currentTime);
-    deepChest.gain.setValueAtTime(8.5, this.audioCtx.currentTime);
+    deepChest.gain.setValueAtTime(7.0, this.audioCtx.currentTime);
 
-    // 2. Mid Presence orasi (~2900 Hz)
     const speechPresence = this.audioCtx.createBiquadFilter();
     speechPresence.type = 'peaking';
     speechPresence.frequency.setValueAtTime(2900, this.audioCtx.currentTime);
     speechPresence.Q.setValueAtTime(2.2, this.audioCtx.currentTime);
-    speechPresence.gain.setValueAtTime(5.5, this.audioCtx.currentTime);
+    speechPresence.gain.setValueAtTime(4.5, this.audioCtx.currentTime);
 
-    // 3. Soft Saturation Curve (WaveShaper Node)
-    // Mensimulasikan kompresi dan ketegasan timbre vokal orasi
     const waveShaper = this.audioCtx.createWaveShaper();
-    waveShaper.curve = this.createSoftDistortionCurve(15);
+    waveShaper.curve = this.createSoftDistortionCurve(12);
     waveShaper.oversample = '2x';
 
-    // 4. Output level normalization gain
-    const levelGain = this.audioCtx.createGain();
-    levelGain.gain.setValueAtTime(0.9, this.audioCtx.currentTime);
+    const makeupGain = this.audioCtx.createGain();
+    makeupGain.gain.setValueAtTime(1.15, this.audioCtx.currentTime);
 
-    this.presetInputNode.connect(deepChest);
+    this.presetInputNode.connect(pitchNode);
+    pitchNode.connect(deepChest);
     deepChest.connect(speechPresence);
     speechPresence.connect(waveShaper);
-    waveShaper.connect(levelGain);
-    levelGain.connect(this.presetOutputNode);
+    waveShaper.connect(makeupGain);
+    makeupGain.connect(this.presetOutputNode);
 
-    this.activePresetNodes.push(deepChest, speechPresence, waveShaper, levelGain);
+    this.activePresetNodes.push(pitchNode, deepChest, speechPresence, waveShaper, makeupGain);
   }
 
   /**

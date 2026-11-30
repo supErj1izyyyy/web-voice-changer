@@ -121,13 +121,18 @@ $$H(z) = \frac{b_0 + b_1 z^{-1} + b_2 z^{-2}}{a_0 + a_1 z^{-1} + a_2 z^{-2}}$$
   dengan frekuensi pembawa $f_c = 55\text{ Hz}$ (gelombang sawtooth).
 - Ditambah filter *comb* berdelay pendek ($D = 15\text{ ms}$) dan *bandpass filter* ($1200\text{ Hz}$) untuk menghasilkan timbre metalik khas mekanik.
 
-#### 2. Preset Laki-Laki (*Deep Male Formant Shaping*)
-- Meningkatkan resonansi nada rendah pita vokal pria pada frekuensi $140\text{ Hz}$ ($+9\text{ dB}$) dan $F_1$ pada $450\text{ Hz}$ ($+4\text{ dB}$).
-- Menekan frekuensi tinggi di atas $3.200\text{ Hz}$ menggunakan lowpass filter kausal.
+#### 2. Preset Laki-Laki (Deep Male Pitch Shifting & Resonansi)
+- Menerapkan *Time-Domain Pitch Shifting* sebesar rasio $R = 0{,}76$ untuk menurunkan nada dasar ke kisaran $85\text{--}115\text{ Hz}$.
+- Meningkatkan resonansi nada rendah pita vokal pria pada frekuensi $120\text{ Hz}$ ($+4\text{ dB}$) dan $F_1$ pada $300\text{ Hz}$ ($+3\text{ dB}$).
+- Menekan frekuensi tinggi di atas $4.500\text{ Hz}$ menggunakan filter kausal lowpass.
 
-#### 3. Preset Perempuan (*Female Formant Shaping*)
-- Menerapkan high-pass filter pada cutoff $240\text{ Hz}$ untuk memangkas resonansi rendah pria.
-- Penguatan formant vokal wanita $F_2$ pada $2.200\text{ Hz}$ ($+7\text{ dB}$) dan formant kejelasan $F_3$ pada $5.000\text{ Hz}$ ($+5\text{ dB}$).
+#### 3. Preset Perempuan (Female Time-Domain Pitch Shifting & Formant Shaping)
+- Menerapkan *Time-Domain Pitch Shifting* (TD-PSOLA Dual Delay Line Crossfade) dengan rasio $R = 1{,}40$:
+  $$f_{\text{out}} = R \cdot f_{\text{in}}$$
+  Menaikkan nada dasar pria ($120\text{--}140\text{ Hz}$) menuju kisaran frekuensi vokal wanita dewasa ($170\text{--}195\text{ Hz}$) tanpa mengubah tempo/kecepatan bicara.
+- Memotong resonansi berat rongga dada pria menggunakan high-pass filter ($170\text{ Hz}$) dan low-shelf filter pada $250\text{ Hz}$ ($-3\text{ dB}$).
+- Penguatan formant vokal wanita $F_2$ pada $2.200\text{ Hz}$ ($+2{,}5\text{ dB}$) serta formant *presence* vokal pada $4.000\text{ Hz}$ ($+4{,}5\text{ dB}$) untuk artikulasi feminin yang jelas, natural, dan tidak cempreng/kartun.
+- High-shelf pada $10.000\text{ Hz}$ ($+2\text{ dB}$) untuk memberi hembusan udara (*breathiness*) alami vokal wanita.
 
 #### 4. Preset Pak Jokowi (DSP Formant Shaping)
 - Karakteristik vokal tenang dan bersahaja disimulasikan melalui:

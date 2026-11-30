@@ -225,7 +225,7 @@
                 <span class="text-sm font-bold text-slate-200 group-hover:text-emerald-300">Laki-Laki</span>
                 <span class="text-xs">👨</span>
               </div>
-              <span class="text-[11px] text-slate-400">Formant pitch down + resonansi dada</span>
+              <span class="text-[11px] text-slate-400">Pitch ×0.76 (85–115 Hz) + resonansi dada</span>
             </button>
 
             <!-- Perempuan -->
@@ -234,7 +234,7 @@
                 <span class="text-sm font-bold text-slate-200 group-hover:text-emerald-300">Perempuan</span>
                 <span class="text-xs">👩</span>
               </div>
-              <span class="text-[11px] text-slate-400">Formant pitch up + high-pass filter</span>
+              <span class="text-[11px] text-slate-400">Pitch ×1.40 (170–195 Hz) + Formant 4kHz</span>
             </button>
 
             <!-- Pak Jokowi (DSP Formant) -->
@@ -243,7 +243,7 @@
                 <span class="text-sm font-bold text-slate-200 group-hover:text-emerald-300">Pak Jokowi</span>
                 <span class="text-xs">🇮🇩</span>
               </div>
-              <span class="text-[11px] text-slate-400">Formant vokal 1.8kHz + kompresi santai</span>
+              <span class="text-[11px] text-slate-400">Pitch ×1.04 + Formant 1.8kHz + kompresi santai</span>
             </button>
 
             <!-- Pak Prabowo (DSP Formant) -->
@@ -252,7 +252,7 @@
                 <span class="text-sm font-bold text-slate-200 group-hover:text-emerald-300">Pak Prabowo</span>
                 <span class="text-xs">🎖️</span>
               </div>
-              <span class="text-[11px] text-slate-400">Resonansi dada 180Hz + soft-saturation</span>
+              <span class="text-[11px] text-slate-400">Pitch ×0.82 + Resonansi dada 190Hz + tanh</span>
             </button>
           </div>
         </div>
@@ -486,6 +486,20 @@
           <h3 class="font-bold text-amber-400 text-base mb-2">4. DSP Formant Shaping (Pemodelan Suara Vokal)</h3>
           <p class="text-xs leading-relaxed">
             Saluran vokal manusia dimodelkan sebagai filter akustik dengan frekuensi resonansi alami (formants \( F_1, F_2, F_3 \)). Modifikasi pitch dan bobot penguatan pita formant tertentu memungkinkan transformasi timbre suara dari satu karakter ke karakter lainnya tanpa memerlukan inferensi neural network yang berat.
+          </p>
+        </div>
+
+        <!-- 5. Time-Domain Pitch Shifting -->
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+          <h3 class="font-bold text-pink-400 text-base mb-2">5. Time-Domain Pitch Shifting (Crossfade Dual Delay Line / PSOLA)</h3>
+          <p class="text-xs leading-relaxed mb-3">
+            Untuk mengubah nada suara (misal pria ke wanita \( \times 1.40 \)) secara real-time tanpa mengubah tempo/kecepatan, digunakan dua garis tunda yang dibaca dengan kemiringan berlawanan fasa lalu di-crossfade dengan jendela segitiga:
+          </p>
+          <div class="bg-slate-900 p-3 rounded-lg font-mono text-center text-pink-300 text-xs sm:text-sm overflow-x-auto">
+            f_out = R · f_in &nbsp;|&nbsp; slope = 1 - R &nbsp;|&nbsp; y[n] = 1.4 · [g₁(t)·x_d1(t) + g₂(t)·x_d2(t)]
+          </div>
+          <p class="text-xs text-slate-400 mt-2">
+            Dengan rasio \( R = 1.40 \), frekuensi dasar \( f_0 \) vokal pria (~120–140 Hz) digeser ke kisaran vokal perempuan (~170–195 Hz).
           </p>
         </div>
 
