@@ -1,4 +1,62 @@
-/* Custom Styling for DSP Web Voice Changer */
+/* Custom Styling for Web Voice Changer */
+
+/* -------------------------------------------------------------
+ * Dark x Vivid Studio Theme: Deep Obsidian with Emerald & Cyan Aura
+ * Perpaduan Gelap (Obsidian Charcoal) x Cerah (Aura Hijau Zamrud & Biru Toska)
+ * ------------------------------------------------------------- */
+body {
+  background-color: #030806;
+  background-image: 
+    radial-gradient(circle at 10% 12%, rgba(16, 185, 129, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 90% 18%, rgba(6, 182, 212, 0.24) 0%, transparent 48%),
+    radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.18) 0%, transparent 50%),
+    linear-gradient(155deg, #051410 0%, #06181d 45%, #030a08 100%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  background-size: cover;
+  min-height: 100vh;
+}
+
+/* Glassmorphic Panels that let the background aura shine through */
+.bg-slate-900 {
+  background-color: rgba(10, 22, 22, 0.72) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-color: rgba(52, 211, 153, 0.16) !important;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.65), 0 0 20px -5px rgba(16, 185, 129, 0.06);
+}
+
+header {
+  background-color: rgba(4, 18, 14, 0.82) !important;
+  border-bottom-color: rgba(52, 211, 153, 0.18) !important;
+}
+
+footer {
+  background-color: rgba(3, 10, 8, 0.92) !important;
+  border-top-color: rgba(52, 211, 153, 0.15) !important;
+}
+
+/* Spectrum & Inner Wells: Solid Dark for Maximum Audio Contrast */
+.bg-slate-950\/80,
+.bg-slate-950\/70,
+.bg-slate-950\/60,
+.bg-slate-950 {
+  background-color: rgba(3, 10, 9, 0.88) !important;
+  border-color: rgba(52, 211, 153, 0.14) !important;
+}
+
+/* Preset Buttons Polish */
+.preset-btn {
+  background-color: rgba(15, 29, 30, 0.65) !important;
+  border-color: rgba(51, 65, 85, 0.6) !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.preset-btn:hover {
+  background-color: rgba(16, 185, 129, 0.12) !important;
+  border-color: rgba(52, 211, 153, 0.35) !important;
+  transform: translateY(-1px);
+}
 
 /* Vertical Range Sliders for 5-Band Equalizer */
 .eq-vertical-slider {
@@ -14,8 +72,8 @@
 /* Preset Button Active States */
 .preset-btn.active {
   border-color: #10b981 !important;
-  background-color: rgba(16, 185, 129, 0.15) !important;
-  box-shadow: 0 0 15px rgba(16, 185, 129, 0.25);
+  background-color: rgba(16, 185, 129, 0.2) !important;
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.3);
 }
 
 .preset-btn.active span:first-child {
@@ -24,7 +82,7 @@
 
 /* Canvas Canvas Shadow Glow */
 canvas {
-  filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.15));
+  filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.2));
 }
 
 /* Pulse animation for Recording */
