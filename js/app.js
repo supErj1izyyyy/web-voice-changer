@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // -------------------------------------------------------------
   const presetPitchDefaults = {
     normal: 1.00,
-    female: 1.21,
+    female: 1.34,
     male: 0.85,
     robot: 1.00,
     jokowi: 1.03,

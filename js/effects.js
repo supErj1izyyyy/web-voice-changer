@@ -1,9 +1,9 @@
 /**
  * Effects Engine
  * Mengimplementasikan:
- * 1. Time-Domain Pitch Shifting (Hann-Windowed COLA Dual Delay Line Crossfade)
+ * 1. 4-Phase Hann-Windowed Pitch Shifter (Bebas Efek Suara Robot / Penjual Bakso Boraks)
  * 2. Efek Audio Kausal: Delay & Echo dengan Damping Filter
- * 3. Voice Changer Presets: Normal, Robot (Ring Mod), Male, Female (Natural Voice), Pak Jokowi, Pak Prabowo
+ * 3. Voice Changer Presets: Normal, Robot, Laki-Laki, Wanita Remaja (Teen Girl), Pak Jokowi, Pak Prabowo
  */
 class EffectsEngine {
   constructor(audioCtx) {
@@ -50,7 +50,6 @@ class EffectsEngine {
     this.dryGain.connect(this.effectsOutputNode);
 
     // A. DELAY MODULE
-    // y[n] = x[n] + α·y[n-D]
     this.delayNode = this.audioCtx.createDelay(2.0);
     this.delayNode.delayTime.setValueAtTime(0.28, this.audioCtx.currentTime); // 280ms
 
@@ -131,17 +130,17 @@ class EffectsEngine {
   }
 
   /* ==========================================================
-     2. HANN-WINDOWED PITCH SHIFTER (Bebas Bunyi Minion/Chipmunk)
+     2. 4-GRAIN OVERLAP PITCH SHIFTER (ANTI-COMB FILTER / HOLLOW)
      ========================================================== */
   /**
-   * Membuat node pergeseran nada (Pitch Shifter) dengan jendela Raised Cosine (Hann).
-   * Memenuhi sifat Constant Overlap-Add (COLA: g1 + g2 = 1.0 konstan),
-   * sehingga transisi pembacaan audio sangat halus tanpa artefak buzz kartun.
-   * @param {number} factor - Rasio nada (misal: 1.21 = wanita alami, 0.85 = pria)
-   * @param {number} grainSize - Panjang butir jendela (default 1280 sampel ~ 26ms pada 48kHz)
+   * Menggunakan 4 butir gelombang (4-grain overlap-add) berfasa 0%, 25%, 50%, 75%
+   * Solusi tuntas untuk menghilangkan pembatalan frekuensi (comb-filtering)
+   * yang sebelumnya membuat suara terdengar seperti "saksi kriminal / penjual bakso boraks".
+   * @param {number} factor - Rasio pitch (1.34 = wanita remaja cerah & ceria)
+   * @param {number} grainSize - Ukuran grain (2048 sampel)
    */
-  createPitchShifter(factor = 1.0, grainSize = 1280) {
-    const L = 16384;
+  createPitchShifter(factor = 1.0, grainSize = 2048) {
+    const L = 32768; // Buffer memori sirkular besar
     const W = grainSize;
     const buf = new Float32Array(L);
     let w = 0;
@@ -164,19 +163,30 @@ class EffectsEngine {
       const inp = e.inputBuffer.getChannelData(0);
       const out = e.outputBuffer.getChannelData(0);
       const slope = 1 - node._factor;
-      const D = 640 + W * Math.abs(slope) + 32;
+      const D = 1024 + W * Math.abs(slope) + 64;
 
       for (let n = 0; n < inp.length; n++) {
         buf[w] = inp[n];
-        const p1 = phase;
-        let p2 = phase + W / 2;
-        if (p2 >= W) p2 -= W;
 
-        // Jendela Hann (Raised Cosine): g1 + g2 = 1.0 sempurna tanpa lonjakan amplitudo
+        // 4 Grains terdistribusi rata (0, 25%, 50%, 75%)
+        let p0 = phase;
+        let p1 = phase + W * 0.25; if (p1 >= W) p1 -= W;
+        let p2 = phase + W * 0.50; if (p2 >= W) p2 -= W;
+        let p3 = phase + W * 0.75; if (p3 >= W) p3 -= W;
+
+        // Jendela Hann mulus (Raised Cosine)
+        const g0 = 0.5 * (1 - Math.cos((2 * Math.PI * p0) / W));
         const g1 = 0.5 * (1 - Math.cos((2 * Math.PI * p1) / W));
         const g2 = 0.5 * (1 - Math.cos((2 * Math.PI * p2) / W));
+        const g3 = 0.5 * (1 - Math.cos((2 * Math.PI * p3) / W));
 
-        out[n] = 1.35 * (g1 * readAt(w - (D + p1 * slope)) + g2 * readAt(w - (D + p2 * slope)));
+        const s0 = readAt(w - (D + p0 * slope));
+        const s1 = readAt(w - (D + p1 * slope));
+        const s2 = readAt(w - (D + p2 * slope));
+        const s3 = readAt(w - (D + p3 * slope));
+
+        // Penjumlahan multi-fasa: g0 + g1 + g2 + g3 = 2.0 (konstan dan bebas notch filter)
+        out[n] = 0.65 * (g0 * s0 + g1 * s1 + g2 * s2 + g3 * s3);
 
         w = (w + 1) % L;
         phase++;
@@ -187,9 +197,6 @@ class EffectsEngine {
     return node;
   }
 
-  /**
-   * Mengatur faktor pitch secara langsung saat slider diputar
-   */
   setPitchFactor(factor) {
     if (this.currentPitchNode) {
       this.currentPitchNode._factor = Math.max(0.5, Math.min(2.0, factor));
@@ -197,7 +204,7 @@ class EffectsEngine {
   }
 
   /* ==========================================================
-     3. VOICE CHANGER PRESETS (Natural Vocal Acoustic Modeling)
+     3. PRESET SUARA DENGAN KARAKTERISTIK AKUSTIK BARU
      ========================================================== */
   
   clearPresetNodes() {
@@ -232,7 +239,7 @@ class EffectsEngine {
         this.applyMalePreset();
         break;
       case 'female':
-        this.applyFemalePreset();
+        this.applyTeenGirlPreset(); // Preset Wanita Remaja Baru!
         break;
       case 'jokowi':
         this.applyJokowiPreset();
@@ -247,84 +254,93 @@ class EffectsEngine {
     }
   }
 
-  /**
-   * Preset Normal: Passthrough langsung tanpa manipulasi nada
-   */
   applyNormalPreset() {
     this.presetInputNode.connect(this.presetOutputNode);
   }
 
   /**
-   * Preset Perempuan (Natural Human Female Voice):
-   * SOLUSI ANTI-MINION:
-   * 1. Pitch Ratio x1.21 (+3.3 semitone): Menaikkan f0 pria (125-140Hz) ke 155-175Hz,
-   *    bukan x1.40 yang membuat suara menciut seperti chipmunk/minion.
-   * 2. Menjaga resonansi dada manusiawi di 220-280 Hz agar vokal tetap bervolume & hangat.
-   * 3. Formant rongga faring di 1.2 kHz (+2.5 dB) untuk karakter feminin yang lembut.
-   * 4. Membuang frekuensi cempreng kartun di atas 6.5 kHz dengan gentle lowpass.
-   * 5. Dynamics compressor untuk intonasi vokal yang anggun dan stabil.
+   * PRESET WANITA REMAJA (TEEN GIRL VOICE - CERIA, MANIS, & RENYAH):
+   * 1. 4-Grain Pitch Shifter x1.34 (+5 semitone):
+   *    Menaikkan pitch pria (125-140Hz) ke 170-195Hz (vokal wanita muda).
+   * 2. Scoop Filter pada 750Hz (-3 dB):
+   *    Menghilangkan bunyi "ember/kaleng/saksi kriminal" yang bikin suara aneh.
+   * 3. Formant Palatal 1.85kHz (+3.5 dB):
+   *    Menonjolkan keceriaan dan kemanisan vokal remaja perempuan.
+   * 4. Clarity Filter 3.2kHz (+2.5 dB) & Air Shelf 7.5kHz (+2.0 dB):
+   *    Memberikan artikulasi konsonan yang imut, bersih, dan renyah.
+   * 5. Dynamics Compressor cepat untuk menjaga intonasi ceria yang stabil.
    */
-  applyFemalePreset() {
-    // 1. Pitch Shifter: rasio x1.21 (sweet spot vokal wanita alami)
-    const pitchNode = this.createPitchShifter(1.21, 1280);
+  applyTeenGirlPreset() {
+    // 1. Pitch Shifter 4-Grain x1.34 (Sweet spot wanita remaja)
+    const pitchNode = this.createPitchShifter(1.34, 2048);
 
-    // 2. Highpass lembut 110 Hz: hanya membuang gemuruh sub-bass, bukan memotong badan vokal
+    // 2. Highpass 150 Hz: potong dengung bass pria tanpa membuat vokal tipis
     const lowCut = this.audioCtx.createBiquadFilter();
     lowCut.type = 'highpass';
-    lowCut.frequency.setValueAtTime(110, this.audioCtx.currentTime);
+    lowCut.frequency.setValueAtTime(150, this.audioCtx.currentTime);
     lowCut.Q.setValueAtTime(0.7, this.audioCtx.currentTime);
 
-    // 3. Vocal Warmth Filter (260 Hz, +2 dB): menjaga ketebalan suara manusia agar tidak kopong
+    // 3. Body Filter (240 Hz, +1.5 dB): menjaga kelembutan vokal manusiawi
     const bodyFilter = this.audioCtx.createBiquadFilter();
     bodyFilter.type = 'peaking';
-    bodyFilter.frequency.setValueAtTime(260, this.audioCtx.currentTime);
+    bodyFilter.frequency.setValueAtTime(240, this.audioCtx.currentTime);
     bodyFilter.Q.setValueAtTime(1.2, this.audioCtx.currentTime);
-    bodyFilter.gain.setValueAtTime(2.0, this.audioCtx.currentTime);
+    bodyFilter.gain.setValueAtTime(1.5, this.audioCtx.currentTime);
 
-    // 4. Formant F1/F2 Pharyngeal Resonator (1250 Hz, +3 dB): resonansi vokal feminin yang bulat
-    const formantFilter = this.audioCtx.createBiquadFilter();
-    formantFilter.type = 'peaking';
-    formantFilter.frequency.setValueAtTime(1250, this.audioCtx.currentTime);
-    formantFilter.Q.setValueAtTime(1.6, this.audioCtx.currentTime);
-    formantFilter.gain.setValueAtTime(3.0, this.audioCtx.currentTime);
+    // 4. Anti-Hollow Scoop Filter (750 Hz, -3.5 dB):
+    // Membuang area "suara dalam kardus/ember" yang membuat suara pria terdengar aneh
+    const antiHollow = this.audioCtx.createBiquadFilter();
+    antiHollow.type = 'peaking';
+    antiHollow.frequency.setValueAtTime(750, this.audioCtx.currentTime);
+    antiHollow.Q.setValueAtTime(1.8, this.audioCtx.currentTime);
+    antiHollow.gain.setValueAtTime(-3.5, this.audioCtx.currentTime);
 
-    // 5. Mild Presence (2600 Hz, +1.5 dB): kejelasan artikulasi konsonan tanpa menusuk
-    const clarityFilter = this.audioCtx.createBiquadFilter();
-    clarityFilter.type = 'peaking';
-    clarityFilter.frequency.setValueAtTime(2600, this.audioCtx.currentTime);
-    clarityFilter.Q.setValueAtTime(1.5, this.audioCtx.currentTime);
-    clarityFilter.gain.setValueAtTime(1.5, this.audioCtx.currentTime);
+    // 5. Teen Girl Formant Resonator (1850 Hz, +3.5 dB):
+    // Kunci formant wanita muda: cerah, ramah, dan feminin
+    const teenFormant = this.audioCtx.createBiquadFilter();
+    teenFormant.type = 'peaking';
+    teenFormant.frequency.setValueAtTime(1850, this.audioCtx.currentTime);
+    teenFormant.Q.setValueAtTime(1.5, this.audioCtx.currentTime);
+    teenFormant.gain.setValueAtTime(3.5, this.audioCtx.currentTime);
 
-    // 6. Anti-Squeak Lowpass (6500 Hz): memotong frekuensi cempreng kartun/minion
-    const antiSqueak = this.audioCtx.createBiquadFilter();
-    antiSqueak.type = 'lowpass';
-    antiSqueak.frequency.setValueAtTime(6500, this.audioCtx.currentTime);
-    antiSqueak.Q.setValueAtTime(0.7, this.audioCtx.currentTime);
+    // 6. Vocal Sparkle & Clarity (3200 Hz, +2.5 dB)
+    const sparkleFilter = this.audioCtx.createBiquadFilter();
+    sparkleFilter.type = 'peaking';
+    sparkleFilter.frequency.setValueAtTime(3200, this.audioCtx.currentTime);
+    sparkleFilter.Q.setValueAtTime(1.4, this.audioCtx.currentTime);
+    sparkleFilter.gain.setValueAtTime(2.5, this.audioCtx.currentTime);
 
-    // 7. Vocal Dynamics Compressor: merapikan dinamika suara bicara wanita
+    // 7. Air Shelf (7500 Hz, +2.0 dB): hembusan nafas ceria remaja
+    const airShelf = this.audioCtx.createBiquadFilter();
+    airShelf.type = 'highshelf';
+    airShelf.frequency.setValueAtTime(7500, this.audioCtx.currentTime);
+    airShelf.gain.setValueAtTime(2.0, this.audioCtx.currentTime);
+
+    // 8. Dynamics Compressor
     const comp = this.audioCtx.createDynamicsCompressor();
-    comp.threshold.setValueAtTime(-18, this.audioCtx.currentTime);
-    comp.knee.setValueAtTime(20, this.audioCtx.currentTime);
-    comp.ratio.setValueAtTime(3, this.audioCtx.currentTime);
-    comp.attack.setValueAtTime(0.008, this.audioCtx.currentTime);
-    comp.release.setValueAtTime(0.20, this.audioCtx.currentTime);
+    comp.threshold.setValueAtTime(-20, this.audioCtx.currentTime);
+    comp.knee.setValueAtTime(15, this.audioCtx.currentTime);
+    comp.ratio.setValueAtTime(3.5, this.audioCtx.currentTime);
+    comp.attack.setValueAtTime(0.005, this.audioCtx.currentTime);
+    comp.release.setValueAtTime(0.18, this.audioCtx.currentTime);
 
-    // 8. Makeup Gain
+    // 9. Makeup Gain
     const makeupGain = this.audioCtx.createGain();
-    makeupGain.gain.setValueAtTime(1.3, this.audioCtx.currentTime);
+    makeupGain.gain.setValueAtTime(1.35, this.audioCtx.currentTime);
 
-    // Rangkai berjenjang
+    // Rangkai secara seri
     this.presetInputNode.connect(pitchNode);
     pitchNode.connect(lowCut);
     lowCut.connect(bodyFilter);
-    bodyFilter.connect(formantFilter);
-    formantFilter.connect(clarityFilter);
-    clarityFilter.connect(antiSqueak);
-    antiSqueak.connect(comp);
+    bodyFilter.connect(antiHollow);
+    antiHollow.connect(teenFormant);
+    teenFormant.connect(sparkleFilter);
+    sparkleFilter.connect(airShelf);
+    airShelf.connect(comp);
     comp.connect(makeupGain);
     makeupGain.connect(this.presetOutputNode);
 
-    this.activePresetNodes.push(pitchNode, lowCut, bodyFilter, formantFilter, clarityFilter, antiSqueak, comp, makeupGain);
+    this.activePresetNodes.push(pitchNode, lowCut, bodyFilter, antiHollow, teenFormant, sparkleFilter, airShelf, comp, makeupGain);
   }
 
   /**
@@ -332,7 +348,7 @@ class EffectsEngine {
    * Pitch Shifting x0.85 + resonansi rongga dada 130 Hz
    */
   applyMalePreset() {
-    const pitchNode = this.createPitchShifter(0.85, 1280);
+    const pitchNode = this.createPitchShifter(0.85, 2048);
 
     const chestFilter = this.audioCtx.createBiquadFilter();
     chestFilter.type = 'peaking';
@@ -405,7 +421,7 @@ class EffectsEngine {
    * Preset Pak Jokowi (DSP Formant & Pitch Shaping)
    */
   applyJokowiPreset() {
-    const pitchNode = this.createPitchShifter(1.03, 1280);
+    const pitchNode = this.createPitchShifter(1.03, 2048);
 
     const lowCut = this.audioCtx.createBiquadFilter();
     lowCut.type = 'highpass';
@@ -448,7 +464,7 @@ class EffectsEngine {
    * Preset Pak Prabowo (DSP Formant & Pitch Shaping)
    */
   applyPrabowoPreset() {
-    const pitchNode = this.createPitchShifter(0.88, 1280);
+    const pitchNode = this.createPitchShifter(0.88, 2048);
 
     const deepChest = this.audioCtx.createBiquadFilter();
     deepChest.type = 'peaking';

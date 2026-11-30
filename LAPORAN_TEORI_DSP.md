@@ -126,13 +126,13 @@ $$H(z) = \frac{b_0 + b_1 z^{-1} + b_2 z^{-2}}{a_0 + a_1 z^{-1} + a_2 z^{-2}}$$
 - Meningkatkan resonansi nada rendah pita vokal pria pada frekuensi $120\text{ Hz}$ ($+4\text{ dB}$) dan $F_1$ pada $300\text{ Hz}$ ($+3\text{ dB}$).
 - Menekan frekuensi tinggi di atas $4.500\text{ Hz}$ menggunakan filter kausal lowpass.
 
-#### 3. Preset Perempuan (Female Time-Domain Pitch Shifting & Formant Shaping)
-- Menerapkan *Time-Domain Pitch Shifting* (TD-PSOLA Dual Delay Line Crossfade) dengan rasio $R = 1{,}40$:
+#### 3. Preset Wanita Remaja (Teen Girl 4-Phase Hann Pitch Shifter & Formant Shaping)
+- Menggunakan *4-Grain Overlap Hann-Windowed Pitch Shifter* ($W = 2048$ sampel, rasio $R = 1{,}34$ / $+5$ semitone):
   $$f_{\text{out}} = R \cdot f_{\text{in}}$$
-  Menaikkan nada dasar pria ($120\text{--}140\text{ Hz}$) menuju kisaran frekuensi vokal wanita dewasa ($170\text{--}195\text{ Hz}$) tanpa mengubah tempo/kecepatan bicara.
-- Memotong resonansi berat rongga dada pria menggunakan high-pass filter ($170\text{ Hz}$) dan low-shelf filter pada $250\text{ Hz}$ ($-3\text{ dB}$).
-- Penguatan formant vokal wanita $F_2$ pada $2.200\text{ Hz}$ ($+2{,}5\text{ dB}$) serta formant *presence* vokal pada $4.000\text{ Hz}$ ($+4{,}5\text{ dB}$) untuk artikulasi feminin yang jelas, natural, dan tidak cempreng/kartun.
-- High-shelf pada $10.000\text{ Hz}$ ($+2\text{ dB}$) untuk memberi hembusan udara (*breathiness*) alami vokal wanita.
+  Menaikkan nada dasar pria ke rentang frekuensi vokal wanita muda/remaja ($170\text{--}195\text{ Hz}$). Pemakaian 4 butir tumpang-tindih (fasa $0^\circ, 90^\circ, 180^\circ, 270^\circ$) melenyapkan efek *comb-filtering* yang sebelumnya menyebabkan suara berongga/robotik (*hollow artifact*).
+- Filter *Anti-Hollow Scoop* pada $750\text{ Hz}$ ($-3{,}5\text{ dB}$) untuk mengikis resonansi sengau/kaleng.
+- Penguatan formant palatal remaja $F_2$ pada $1.850\text{ Hz}$ ($+3{,}5\text{ dB}$) dan *sparkle presence* pada $3.200\text{ Hz}$ ($+2{,}5\text{ dB}$) untuk vokal yang cerah, ceria, dan ramah.
+- High-shelf pada $7.500\text{ Hz}$ ($+2\text{ dB}$) serta kompresor dinamis untuk kejelasan artikulasi konsonan remaja.
 
 #### 4. Preset Pak Jokowi (DSP Formant Shaping)
 - Karakteristik vokal tenang dan bersahaja disimulasikan melalui:
