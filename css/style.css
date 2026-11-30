@@ -1,4 +1,5 @@
 /* Custom Styling for Web Voice Changer */
+/* Custom Styling for Web Voice Changer */
 
 /* -------------------------------------------------------------
  * Dark x Vivid Studio Theme: Deep Obsidian with Emerald & Cyan Aura
@@ -6,7 +7,7 @@
  * ------------------------------------------------------------- */
 body {
   background-color: #030806;
-  background-image: 
+  background-image:
     radial-gradient(circle at 10% 12%, rgba(16, 185, 129, 0.28) 0%, transparent 45%),
     radial-gradient(circle at 90% 18%, rgba(6, 182, 212, 0.24) 0%, transparent 48%),
     radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.18) 0%, transparent 50%),
@@ -66,7 +67,7 @@ footer {
   width: 28px;
   height: 105px;
   cursor: pointer;
-  accent-color: #818cf8;
+  accent-color: #10b981;
 }
 
 /* Preset Button Active States */
@@ -87,9 +88,20 @@ canvas {
 
 /* Pulse animation for Recording */
 @keyframes recordPulse {
-  0% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.3); opacity: 0.5; }
-  100% { transform: scale(1); opacity: 1; }
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(1.3);
+    opacity: 0.5;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .recording-active #recDot {

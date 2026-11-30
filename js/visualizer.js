@@ -87,9 +87,9 @@ class SpectrumVisualizer {
         this.outputAnalyser,
         this.outputDataArray,
         {
-          primary: '#a78bfa', // Violet
-          secondary: '#8b5cf6',
-          bgGradient: ['rgba(139, 92, 246, 0.3)', 'rgba(139, 92, 246, 0.0)'],
+          primary: '#34d399', // Emerald Mint
+          secondary: '#059669', // Deep Emerald
+          bgGradient: ['rgba(16, 185, 129, 0.35)', 'rgba(16, 185, 129, 0.0)'],
         }
       );
     }
