@@ -101,8 +101,8 @@ class SpectrumVisualizer {
 
     ctx.clearRect(0, 0, width, height);
 
-    // Background grid lines (dB reference)
-    ctx.strokeStyle = 'rgba(51, 65, 85, 0.3)';
+    // Background grid lines (dB reference) — warna dari CSS var agar adaptif tema
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--viz-grid') || 'rgba(51, 65, 85, 0.3)';
     ctx.lineWidth = 1;
     for (let y = height * 0.25; y < height; y += height * 0.25) {
       ctx.beginPath();

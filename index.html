@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="dark">
+<html lang="en" class="light">
 
 <head>
   <meta charset="UTF-8" />
@@ -37,13 +37,13 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 
-<body class="text-slate-100 min-h-screen flex flex-col font-['Plus_Jakarta_Sans'] antialiased">
+<body class="text-slate-900 dark:text-slate-100 min-h-screen flex flex-col font-['Plus_Jakarta_Sans'] antialiased">
 
   <!-- Header -->
-  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-40">
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/80 backdrop-blur sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8 flex items-center justify-between">
-      <div class="flex items-center space-x-3">
-        <div
+    <div class="flex items-center space-x-3">
+      <div
           class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
           <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -51,12 +51,21 @@
           </svg>
         </div>
         <div>
-          <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+          <h1 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
             Web Voice Changer
           </h1>
-          <p class="text-xs text-slate-400">Real-Time Audio Effects & Equalizer</p>
+          <p class="text-xs text-slate-600 dark:text-slate-400">Real-Time Audio Effects & Equalizer</p>
         </div>
       </div>
+      <!-- Theme Toggle -->
+      <button id="btnThemeToggle" title="Toggle light/dark theme"
+        class="px-3 py-2 rounded-xl text-sm font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition flex items-center gap-2 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700">
+        <svg id="iconTheme" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+        </svg>
+        <span id="labelTheme">Light Theme</span>
+      </button>
     </div>
   </header>
 
@@ -76,12 +85,12 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z" />
             </svg>
-            <span id="labelMic">Aktifkan Live Mic</span>
+            <span id="labelMic">Enable Live Mic</span>
           </button>
 
           <!-- File Upload -->
           <label
-            class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-semibold text-sm bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer transition flex items-center justify-center gap-2">
+            class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-semibold text-sm bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 cursor-pointer dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 transition flex items-center justify-center gap-2">
             <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
@@ -92,20 +101,20 @@
 
           <!-- Play/Pause File (Hidden initially) -->
           <div id="fileControls"
-            class="hidden flex items-center gap-2 bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700">
+            class="hidden flex items-center gap-2 bg-white/80 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700">
             <button id="btnPlayFile" class="p-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition"
               title="Play">
               <svg id="iconPlay" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M8 5v14l11-7z" />
               </svg>
             </button>
-            <button id="btnStopFile" class="p-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 transition"
+            <button id="btnStopFile" class="p-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-slate-200 transition"
               title="Stop">
               <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M6 6h12v12H6z" />
               </svg>
             </button>
-            <span id="fileNameDisplay" class="text-xs text-slate-300 max-w-[120px] truncate">file.mp3</span>
+            <span id="fileNameDisplay" class="text-xs text-slate-600 dark:text-slate-300 max-w-[120px] truncate">file.mp3</span>
           </div>
         </div>
 
@@ -114,7 +123,7 @@
           <button id="btnRecordToggle"
             class="px-4 py-2.5 rounded-xl font-semibold text-sm bg-rose-600/90 hover:bg-rose-500 text-white transition flex items-center gap-2 shadow-lg shadow-rose-600/20">
             <span id="recDot" class="w-2.5 h-2.5 rounded-full bg-white"></span>
-            <span id="labelRecord">Rekam Output</span>
+            <span id="labelRecord">Record Output</span>
           </button>
           <a id="btnDownloadRecord"
             class="hidden px-4 py-2.5 rounded-xl font-semibold text-sm bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-2 shadow-lg shadow-emerald-600/20">
@@ -130,20 +139,20 @@
 
       <!-- Realtime Audio Engine Status Badge -->
       <div
-        class="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between text-xs text-slate-400 gap-2">
+        class="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-2">
         <div class="flex items-center gap-2">
           <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>Audio Engine Status: <strong id="engineStatusText" class="text-slate-200">Siap</strong></span>
+          <span>Audio Engine Status: <strong id="engineStatusText" class="text-slate-800 dark:text-slate-200">Ready</strong></span>
           <span class="text-slate-600">•</span>
-          <span>Sample Rate: <strong id="sampleRateText" class="text-slate-300">48,000 Hz</strong></span>
+          <span>Sample Rate: <strong id="sampleRateText" class="text-slate-700 dark:text-slate-300">48,000 Hz</strong></span>
           <span class="text-slate-600">•</span>
-          <span>Buffer/FFT: <strong class="text-slate-300">1024 points</strong></span>
+          <span>Buffer/FFT: <strong class="text-slate-700 dark:text-slate-300">1024 points</strong></span>
         </div>
         <div class="flex items-center gap-3">
           <label class="flex items-center gap-2 cursor-pointer">
             <span>Visualizer Mode:</span>
             <select id="selectVisualizerMode"
-              class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-slate-200 text-xs focus:ring-1 focus:ring-emerald-500">
+              class="bg-white border border-slate-300 dark:bg-slate-800 dark:border-slate-700 rounded-lg px-2 py-1 text-slate-800 dark:text-slate-200 text-xs focus:ring-1 focus:ring-emerald-500">
               <option value="bars">FFT Spectrum Bars</option>
               <option value="line">Spectrum Area/Curve</option>
               <option value="wave">Waveform Time-Domain</option>
@@ -160,10 +169,9 @@
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center gap-2">
             <span class="w-3 h-3 rounded-full bg-cyan-400 shadow-sm shadow-cyan-400/50"></span>
-            <h2 class="text-sm font-bold text-white tracking-wide uppercase">Spektrum Sinyal Input (X[k])</h2>
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white tracking-wide uppercase">Input Signal Spectrum (X[k])</h2>
           </div>
-          <span class="text-xs px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800/50">Sebelum
-            Filter</span>
+          <span class="text-xs px-2 py-0.5 rounded bg-cyan-100 text-cyan-700 border border-cyan-300 dark:bg-cyan-950 dark:text-cyan-300 dark:border-cyan-800/50">Pre-Filter</span>
         </div>
         <div
           class="relative w-full bg-slate-950/80 rounded-xl overflow-hidden border border-slate-800/80 flex flex-col">
@@ -171,17 +179,17 @@
             <canvas id="canvasInputSpectrum" class="w-full h-full block"></canvas>
           </div>
           <div
-            class="px-3 py-1 bg-slate-950 border-t border-slate-800/80 flex justify-between items-center text-[10px] text-slate-400 font-mono select-none">
+            class="px-3 py-1 bg-slate-100 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800/80 flex justify-between items-center text-[10px] text-slate-500 dark:text-slate-400 font-mono select-none">
             <span class="text-cyan-400 font-bold">0 Hz</span>
             <span>500 Hz</span>
             <span>2 kHz</span>
             <span>6 kHz</span>
             <span>12 kHz</span>
-            <span class="text-slate-300 font-bold">20 kHz</span>
+            <span class="text-slate-700 dark:text-slate-300 font-bold">20 kHz</span>
           </div>
         </div>
-        <p class="text-[11px] text-slate-400 mt-2">
-          Representasi FFT sinyal suara mentah langsung dari mikrofon/file input.
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
+          FFT representation of the raw audio signal from the live mic or file input.
         </p>
       </div>
 
@@ -190,10 +198,9 @@
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center gap-2">
             <span class="w-3 h-3 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/50"></span>
-            <h2 class="text-sm font-bold text-white tracking-wide uppercase">Spektrum Sinyal Output (Y[k])</h2>
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white tracking-wide uppercase">Output Signal Spectrum (Y[k])</h2>
           </div>
-          <span class="text-xs px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800/50">Setelah
-            Filter & EQ</span>
+          <span class="text-xs px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 border border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800/50">Post-Filter & EQ</span>
         </div>
         <div
           class="relative w-full bg-slate-950/80 rounded-xl overflow-hidden border border-slate-800/80 flex flex-col">
@@ -201,17 +208,17 @@
             <canvas id="canvasOutputSpectrum" class="w-full h-full block"></canvas>
           </div>
           <div
-            class="px-3 py-1 bg-slate-950 border-t border-slate-800/80 flex justify-between items-center text-[10px] text-slate-400 font-mono select-none">
+            class="px-3 py-1 bg-slate-100 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800/80 flex justify-between items-center text-[10px] text-slate-500 dark:text-slate-400 font-mono select-none">
             <span class="text-emerald-400 font-bold">0 Hz</span>
             <span>500 Hz</span>
             <span>2 kHz</span>
             <span>6 kHz</span>
             <span>12 kHz</span>
-            <span class="text-slate-300 font-bold">20 kHz</span>
+            <span class="text-slate-700 dark:text-slate-300 font-bold">20 kHz</span>
           </div>
         </div>
-        <p class="text-[11px] text-slate-400 mt-2">
-          Respon frekuensi terkonvolusi dengan filter kausal, efek echo/delay, dan 5-band EQ.
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
+          Frequency response convolved with causal filters, echo/delay effects, and the 5-band EQ.
         </p>
       </div>
     </section>
@@ -224,7 +231,7 @@
         class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -232,26 +239,26 @@
               Voice Changer Presets
             </h2>
             <span
-              class="text-[11px] font-mono text-emerald-400/80 bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-800/30">Formant
+              class="text-[11px] font-mono text-emerald-700/90 bg-emerald-100/70 px-2 py-0.5 rounded border border-emerald-300/60 dark:text-emerald-400/80 dark:bg-emerald-950/40 dark:border-emerald-800/30">Formant
               & Modulation</span>
           </div>
 
           <div class="grid grid-cols-2 gap-3" id="presetButtonsContainer">
             <!-- Normal -->
             <button data-preset="normal"
-              class="preset-btn active flex flex-col items-start p-3 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700/80 transition text-left group">
+              class="preset-btn active flex flex-col items-start p-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 transition text-left group dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700/80">
               <div class="flex items-center justify-between w-full mb-1">
-                <span class="text-sm font-bold text-white group-hover:text-emerald-300">Normal</span>
+                <span class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-300">Normal</span>
                 <span class="text-xs">🎙️</span>
               </div>
-              <span class="text-[11px] text-slate-400">Suara asli tanpa pengubah karakter</span>
+              <span class="text-[11px] text-slate-400">Unprocessed natural voice</span>
             </button>
 
             <!-- Robot -->
             <button data-preset="robot"
-              class="preset-btn flex flex-col items-start p-3 rounded-xl border border-slate-800 bg-slate-800/40 hover:bg-slate-800 transition text-left group">
+              class="preset-btn flex flex-col items-start p-3 rounded-xl border border-slate-200 bg-white/70 hover:bg-slate-100 transition text-left group dark:border-slate-800 dark:bg-slate-800/40 dark:hover:bg-slate-800">
               <div class="flex items-center justify-between w-full mb-1">
-                <span class="text-sm font-bold text-slate-200 group-hover:text-emerald-300">Robot</span>
+                <span class="text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-300">Robot</span>
                 <span class="text-xs">🤖</span>
               </div>
               <span class="text-[11px] text-slate-400">Ring modulation 50Hz + comb filter</span>
@@ -259,49 +266,49 @@
 
             <!-- Laki-Laki -->
             <button data-preset="male"
-              class="preset-btn flex flex-col items-start p-3 rounded-xl border border-slate-800 bg-slate-800/40 hover:bg-slate-800 transition text-left group">
+              class="preset-btn flex flex-col items-start p-3 rounded-xl border border-slate-200 bg-white/70 hover:bg-slate-100 transition text-left group dark:border-slate-800 dark:bg-slate-800/40 dark:hover:bg-slate-800">
               <div class="flex items-center justify-between w-full mb-1">
-                <span class="text-sm font-bold text-slate-200 group-hover:text-emerald-300">Laki-Laki</span>
+                <span class="text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-300">Male</span>
                 <span class="text-xs">👨</span>
               </div>
-              <span class="text-[11px] text-slate-400">Pitch ×0.76 (85–115 Hz) + resonansi dada</span>
+              <span class="text-[11px] text-slate-400">Pitch ×0.76 (85–115 Hz) + chest resonance</span>
             </button>
 
             <!-- Wanita Remaja (Teen Girl) -->
             <button data-preset="female"
-              class="preset-btn flex flex-col items-start p-3 rounded-xl border border-slate-800 bg-slate-800/40 hover:bg-slate-800 transition text-left group">
+              class="preset-btn flex flex-col items-start p-3 rounded-xl border border-slate-200 bg-white/70 hover:bg-slate-100 transition text-left group dark:border-slate-800 dark:bg-slate-800/40 dark:hover:bg-slate-800">
               <div class="flex items-center justify-between w-full mb-1">
-                <span class="text-sm font-bold text-slate-200 group-hover:text-pink-300">Wanita Remaja</span>
+                <span class="text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-pink-500 dark:group-hover:text-pink-300">Teen Girl</span>
                 <span class="text-xs">👧</span>
               </div>
-              <span class="text-[11px] text-slate-400">Pitch ×1.34 + Formant 1.85kHz (Ceria & jernih)</span>
+              <span class="text-[11px] text-slate-400">Pitch ×1.34 + Formant 1.85 kHz (cheerful & clear)</span>
             </button>
 
             <!-- Pak Jokowi (DSP Formant) -->
             <button data-preset="jokowi"
-              class="preset-btn flex flex-col items-start p-3 rounded-xl border border-slate-800 bg-slate-800/40 hover:bg-slate-800 transition text-left group">
+              class="preset-btn flex flex-col items-start p-3 rounded-xl border border-slate-200 bg-white/70 hover:bg-slate-100 transition text-left group dark:border-slate-800 dark:bg-slate-800/40 dark:hover:bg-slate-800">
               <div class="flex items-center justify-between w-full mb-1">
-                <span class="text-sm font-bold text-slate-200 group-hover:text-emerald-300">Pak Jokowi</span>
+                <span class="text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-300">Pak Jokowi</span>
                 <span class="text-xs">🇮🇩</span>
               </div>
-              <span class="text-[11px] text-slate-400">Pitch ×1.04 + Formant 1.8kHz + kompresi santai</span>
+              <span class="text-[11px] text-slate-400">Pitch ×1.04 + Formant 1.8 kHz + gentle compression</span>
             </button>
 
             <!-- Pak Prabowo (DSP Formant) -->
             <button data-preset="prabowo"
-              class="preset-btn flex flex-col items-start p-3 rounded-xl border border-slate-800 bg-slate-800/40 hover:bg-slate-800 transition text-left group">
+              class="preset-btn flex flex-col items-start p-3 rounded-xl border border-slate-200 bg-white/70 hover:bg-slate-100 transition text-left group dark:border-slate-800 dark:bg-slate-800/40 dark:hover:bg-slate-800">
               <div class="flex items-center justify-between w-full mb-1">
-                <span class="text-sm font-bold text-slate-200 group-hover:text-emerald-300">Pak Prabowo</span>
+                <span class="text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-300">Pak Prabowo</span>
                 <span class="text-xs">🎖️</span>
               </div>
-              <span class="text-[11px] text-slate-400">Pitch ×0.88 + Resonansi dada 190Hz + tanh</span>
+              <span class="text-[11px] text-slate-400">Pitch ×0.88 + Chest resonance 190 Hz + tanh</span>
             </button>
           </div>
 
           <!-- Pitch Shifter Live Fine-Tune -->
-          <div class="mt-4 p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+          <div class="mt-4 p-3.5 rounded-xl bg-slate-100 border border-slate-200 space-y-2 dark:bg-slate-950/70 dark:border-slate-800">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+              <span class="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                 <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
@@ -309,24 +316,23 @@
                 Fine-Tune Pitch Shifter
               </span>
               <span id="pitchFactorVal"
-                class="text-xs font-mono text-emerald-400 font-bold bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/40">×1.00</span>
+                class="text-xs font-mono text-emerald-700 font-bold bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300/60 dark:text-emerald-400 dark:bg-emerald-950/60 dark:border-emerald-800/40">×1.00</span>
             </div>
             <input type="range" id="sliderPitchFactor" min="0.65" max="1.55" step="0.01" value="1.00"
               class="w-full accent-emerald-500 cursor-pointer" />
             <div class="flex justify-between text-[10px] text-slate-500 font-mono">
               <span>×0.65 (Bass)</span>
-              <span>×0.85 (Pria)</span>
+              <span>×0.85 (Male)</span>
               <span>×1.00 (Normal)</span>
-              <span class="text-pink-400 font-bold">×1.34 (Remaja)</span>
+              <span class="text-pink-600 dark:text-pink-400 font-bold">×1.34 (Teen)</span>
               <span>×1.55</span>
             </div>
           </div>
         </div>
 
-        <div class="mt-4 p-3 rounded-xl bg-slate-950/70 border border-slate-800 text-xs text-slate-400 leading-relaxed">
-          <span class="font-semibold text-emerald-400">⚡ Pemrosesan Real-Time:</span> Karakter suara diubah secara
-          instan menggunakan modulasi <em>pitch</em> dan pembentukan <em>formant</em> alami agar vokal terdengar dinamis
-          dan responsif.
+        <div class="mt-4 p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-600 leading-relaxed dark:bg-slate-950/70 dark:border-slate-800 dark:text-slate-400">
+          <span class="font-semibold text-emerald-600 dark:text-emerald-400">⚡ Real-Time Processing:</span> Voice character is reshaped
+          on the fly via <em>pitch</em> modulation and natural <em>formant</em> shaping for dynamic, responsive vocals.
         </div>
       </section>
 
@@ -335,7 +341,7 @@
         class="lg:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -343,28 +349,28 @@
               Efek Audio
             </h2>
             <span
-              class="text-[11px] font-mono text-cyan-400/80 bg-cyan-950/40 px-2 py-0.5 rounded border border-cyan-800/30">Delay
+              class="text-[11px] font-mono text-cyan-700/90 bg-cyan-100/70 px-2 py-0.5 rounded border border-cyan-300/60 dark:text-cyan-400/80 dark:bg-cyan-950/40 dark:border-cyan-800/30">Delay
               & Echo</span>
           </div>
 
           <!-- Echo Control -->
-          <div class="mb-5 p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 space-y-3">
+          <div class="mb-5 p-3.5 rounded-xl bg-slate-100 border border-slate-200 space-y-3 dark:bg-slate-950/60 dark:border-slate-800">
             <div class="flex items-center justify-between">
-              <span class="text-sm font-semibold text-slate-200 flex items-center gap-1.5">
+              <span class="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                 <span>1. Echo Effect</span>
               </span>
               <label class="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" id="toggleEcho" class="sr-only peer" />
                 <div
-                  class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500">
+                  class="w-9 h-5 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500">
                 </div>
               </label>
             </div>
 
             <div class="space-y-1">
-              <div class="flex justify-between text-xs text-slate-400">
+              <div class="flex justify-between text-xs text-slate-600 dark:text-slate-400">
                 <span>Echo Intensity</span>
-                <span id="echoFeedbackVal" class="font-mono text-cyan-400">35%</span>
+                <span id="echoFeedbackVal" class="font-mono text-cyan-600 dark:text-cyan-400">35%</span>
               </div>
               <input type="range" id="sliderEchoFeedback" min="0" max="85" value="35"
                 class="w-full accent-cyan-500 cursor-pointer" />
@@ -372,32 +378,32 @@
           </div>
 
           <!-- Delay Control -->
-          <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 space-y-3">
+          <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200 space-y-3 dark:bg-slate-950/60 dark:border-slate-800">
             <div class="flex items-center justify-between">
-              <span class="text-sm font-semibold text-slate-200 flex items-center gap-1.5">
+              <span class="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                 <span>2. Delay Buffer</span>
               </span>
               <label class="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" id="toggleDelay" class="sr-only peer" />
                 <div
-                  class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500">
+                  class="w-9 h-5 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500">
                 </div>
               </label>
             </div>
 
             <div class="space-y-1">
-              <div class="flex justify-between text-xs text-slate-400">
+              <div class="flex justify-between text-xs text-slate-600 dark:text-slate-400">
                 <span>Delay Time (ms)</span>
-                <span id="delayTimeVal" class="font-mono text-cyan-400">280 ms</span>
+                <span id="delayTimeVal" class="font-mono text-cyan-600 dark:text-cyan-400">280 ms</span>
               </div>
               <input type="range" id="sliderDelayTime" min="50" max="800" step="10" value="280"
                 class="w-full accent-cyan-500 cursor-pointer" />
             </div>
 
             <div class="space-y-1">
-              <div class="flex justify-between text-xs text-slate-400">
+              <div class="flex justify-between text-xs text-slate-600 dark:text-slate-400">
                 <span>Feedback (Causal Memory)</span>
-                <span id="delayFeedbackVal" class="font-mono text-cyan-400">40%</span>
+                <span id="delayFeedbackVal" class="font-mono text-cyan-600 dark:text-cyan-400">40%</span>
               </div>
               <input type="range" id="sliderDelayFeedback" min="0" max="80" value="40"
                 class="w-full accent-cyan-500 cursor-pointer" />
@@ -411,7 +417,7 @@
         class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
@@ -419,66 +425,66 @@
               5-Band Equalizer
             </h2>
             <button id="btnResetEQ"
-              class="text-xs text-emerald-400 hover:text-emerald-300 font-semibold px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-800/40 transition">
+              class="text-xs text-emerald-700 hover:text-emerald-600 font-semibold px-2 py-0.5 rounded bg-emerald-100 border border-emerald-300/60 dark:text-emerald-400 dark:hover:text-emerald-300 dark:bg-emerald-950/60 dark:border-emerald-800/40 transition">
               Reset Flat
             </button>
           </div>
 
           <!-- 5 Vertical Sliders -->
           <div
-            class="grid grid-cols-5 gap-2 h-48 py-2 px-1 bg-slate-950/70 rounded-xl border border-slate-800 items-end justify-items-center">
+            class="grid grid-cols-5 gap-2 h-48 py-2 px-1 bg-slate-100 rounded-xl border border-slate-200 items-end justify-items-center dark:bg-slate-950/70 dark:border-slate-800">
 
             <!-- Band 1: 100 Hz -->
             <div class="flex flex-col items-center h-full justify-between">
-              <span id="eqVal0" class="text-[10px] font-mono text-slate-300">0dB</span>
+              <span id="eqVal0" class="text-[10px] font-mono text-slate-700 dark:text-slate-300">0dB</span>
               <input type="range" orient="vertical" id="eqSlider0" min="-15" max="15" value="0" step="1"
                 class="eq-vertical-slider" />
               <div class="text-center">
-                <div class="text-[10px] font-bold text-emerald-400">100Hz</div>
+                <div class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">100Hz</div>
                 <div class="text-[9px] text-slate-500">Bass</div>
               </div>
             </div>
 
             <!-- Band 2: 350 Hz -->
             <div class="flex flex-col items-center h-full justify-between">
-              <span id="eqVal1" class="text-[10px] font-mono text-slate-300">0dB</span>
+              <span id="eqVal1" class="text-[10px] font-mono text-slate-700 dark:text-slate-300">0dB</span>
               <input type="range" orient="vertical" id="eqSlider1" min="-15" max="15" value="0" step="1"
                 class="eq-vertical-slider" />
               <div class="text-center">
-                <div class="text-[10px] font-bold text-emerald-400">350Hz</div>
+                <div class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">350Hz</div>
                 <div class="text-[9px] text-slate-500">Low-Mid</div>
               </div>
             </div>
 
             <!-- Band 3: 1 kHz -->
             <div class="flex flex-col items-center h-full justify-between">
-              <span id="eqVal2" class="text-[10px] font-mono text-slate-300">0dB</span>
+              <span id="eqVal2" class="text-[10px] font-mono text-slate-700 dark:text-slate-300">0dB</span>
               <input type="range" orient="vertical" id="eqSlider2" min="-15" max="15" value="0" step="1"
                 class="eq-vertical-slider" />
               <div class="text-center">
-                <div class="text-[10px] font-bold text-emerald-400">1kHz</div>
+                <div class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">1kHz</div>
                 <div class="text-[9px] text-slate-500">Mid</div>
               </div>
             </div>
 
             <!-- Band 4: 3.5 kHz -->
             <div class="flex flex-col items-center h-full justify-between">
-              <span id="eqVal3" class="text-[10px] font-mono text-slate-300">0dB</span>
+              <span id="eqVal3" class="text-[10px] font-mono text-slate-700 dark:text-slate-300">0dB</span>
               <input type="range" orient="vertical" id="eqSlider3" min="-15" max="15" value="0" step="1"
                 class="eq-vertical-slider" />
               <div class="text-center">
-                <div class="text-[10px] font-bold text-emerald-400">3.5kHz</div>
+                <div class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">3.5kHz</div>
                 <div class="text-[9px] text-slate-500">Hi-Mid</div>
               </div>
             </div>
 
             <!-- Band 5: 8 kHz -->
             <div class="flex flex-col items-center h-full justify-between">
-              <span id="eqVal4" class="text-[10px] font-mono text-slate-300">0dB</span>
+              <span id="eqVal4" class="text-[10px] font-mono text-slate-700 dark:text-slate-300">0dB</span>
               <input type="range" orient="vertical" id="eqSlider4" min="-15" max="15" value="0" step="1"
                 class="eq-vertical-slider" />
               <div class="text-center">
-                <div class="text-[10px] font-bold text-emerald-400">8kHz</div>
+                <div class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">8kHz</div>
                 <div class="text-[9px] text-slate-500">Treble</div>
               </div>
             </div>
@@ -493,112 +499,108 @@
 
   <!-- Modal Rumus & Teori DSP -->
   <div id="modalTeori"
-    class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    class="fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div
-      class="bg-slate-900 border border-slate-700 max-w-3xl w-full max-h-[85vh] overflow-y-auto rounded-2xl p-6 shadow-2xl relative">
+      class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 max-w-3xl w-full max-h-[85vh] overflow-y-auto rounded-2xl p-6 shadow-2xl relative">
       <button id="btnCloseModal"
-        class="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-lg bg-slate-800">
+        class="absolute top-4 right-4 text-slate-500 hover:text-slate-900 p-1 rounded-lg bg-slate-200 dark:text-slate-400 dark:hover:text-white dark:bg-slate-800">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
 
-      <h2 class="text-xl font-bold text-white mb-1 flex items-center gap-2">
-        <span>📐</span> Dasar Teori & Persamaan Matematis DSP
+      <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-1 flex items-center gap-2">
+        <span>📐</span> DSP Foundations & Math Equations
       </h2>
-      <p class="text-xs text-slate-400 mb-6">Penjelasan ilmiah untuk Tugas Akhir Mata Kuliah Pemrosesan Sinyal Digital.
+      <p class="text-xs text-slate-400 mb-6">Scientific explanation for a Digital Signal Processing (DSP) final project.
       </p>
 
-      <div class="space-y-6 text-sm text-slate-300">
+      <div class="space-y-6 text-sm text-slate-600 dark:text-slate-300">
 
         <!-- 1. Konvolusi -->
-        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
-          <h3 class="font-bold text-emerald-400 text-base mb-2">1. Konvolusi Waktu Diskrit (Discrete Convolution)</h3>
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 dark:bg-slate-950 dark:border-slate-800">
+          <h3 class="font-bold text-emerald-600 dark:text-emerald-400 text-base mb-2">1. Discrete-Time Convolution</h3>
           <p class="text-xs leading-relaxed mb-3">
-            Sinyal output \( y[n] \) dari sistem LTI (Linear Time-Invariant) merupakan hasil operasi konvolusi antara
-            sinyal input \( x[n] \) dengan respon impuls sistem \( h[n] \):
+            The output signal \( y[n] \) of an LTI (Linear Time-Invariant) system is the convolution of the
+            input signal \( x[n] \) with the system impulse response \( h[n] \):
           </p>
-          <div class="bg-slate-900 p-3 rounded-lg font-mono text-center text-emerald-300 text-sm overflow-x-auto">
-            y[n] = x[n] * h[n] = ∑ [k = -∞ sampai ∞] x[k] · h[n - k]
+          <div class="bg-slate-100 p-3 rounded-lg font-mono text-center text-emerald-700 dark:bg-slate-900 dark:text-emerald-300 text-sm overflow-x-auto">
+            y[n] = x[n] * h[n] = ∑ [k = -∞ to ∞] x[k] · h[n - k]
           </div>
           <p class="text-xs text-slate-400 mt-2">
-            Pada web ini, konvolusi digunakan untuk menghitung efek reverberasi dan pemfilteran respon impuls audio.
+            In this web app, convolution is used to compute reverberation effects and audio impulse-response filtering.
           </p>
         </div>
 
         <!-- 2. Kausalitas -->
-        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
-          <h3 class="font-bold text-cyan-400 text-base mb-2">2. Sistem Kausal (Causality & Difference Equation)</h3>
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 dark:bg-slate-950 dark:border-slate-800">
+          <h3 class="font-bold text-cyan-600 dark:text-cyan-400 text-base mb-2">2. Sistem Kausal (Causality & Difference Equation)</h3>
           <p class="text-xs leading-relaxed mb-3">
-            Suatu sistem dikatakan <strong>kausal</strong> jika keluarannya pada sembarang waktu \( n \) hanya
-            bergantung pada nilai masukan saat ini dan masa lalu, bukan masa depan:
+            A system is <strong>causal</strong> if its output at any time \( n \) depends only on the current and past input values,
+            never on future values:
           </p>
           <div
-            class="bg-slate-900 p-3 rounded-lg font-mono text-center text-cyan-300 text-xs sm:text-sm overflow-x-auto">
-            h[n] = 0, untuk n &lt; 0
+            class="bg-slate-100 p-3 rounded-lg font-mono text-center text-cyan-700 dark:bg-slate-900 dark:text-cyan-300 text-xs sm:text-sm overflow-x-auto">
+            h[n] = 0, for n &lt; 0
           </div>
-          <p class="text-xs text-slate-300 mt-3 mb-2">
-            Implementasi filter IIR (Infinite Impulse Response) dan Biquad Equalizer diturunkan dari persamaan beda
-            kausal:
+          <p class="text-xs text-slate-600 dark:text-slate-300 mt-3 mb-2">
+            IIR (Infinite Impulse Response) filters and the Biquad Equalizer are derived from the causal difference equation:
           </p>
           <div
-            class="bg-slate-900 p-3 rounded-lg font-mono text-center text-cyan-300 text-xs sm:text-sm overflow-x-auto">
+            class="bg-slate-100 p-3 rounded-lg font-mono text-center text-cyan-700 dark:bg-slate-900 dark:text-cyan-300 text-xs sm:text-sm overflow-x-auto">
             y[n] = b₀·x[n] + b₁·x[n-1] + b₂·x[n-2] - a₁·y[n-1] - a₂·y[n-2]
           </div>
           <p class="text-xs text-slate-400 mt-2">
-            Dan untuk efek Echo/Delay kausal dengan waktu tunda \( D \) sampel dan gain feedback \( \alpha \):
+            For a causal Echo/Delay effect with delay \( D \) samples and feedback gain \( \alpha \):
           </p>
           <div
-            class="bg-slate-900 p-3 rounded-lg font-mono text-center text-cyan-300 text-xs sm:text-sm overflow-x-auto">
+            class="bg-slate-100 p-3 rounded-lg font-mono text-center text-cyan-700 dark:bg-slate-900 dark:text-cyan-300 text-xs sm:text-sm overflow-x-auto">
             y[n] = x[n] + α · y[n - D]
           </div>
         </div>
 
         <!-- 3. FFT -->
-        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
-          <h3 class="font-bold text-violet-400 text-base mb-2">3. Fast Fourier Transform (FFT & Analisis Spektrum)</h3>
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 dark:bg-slate-950 dark:border-slate-800">
+          <h3 class="font-bold text-violet-600 dark:text-violet-400 text-base mb-2">3. Fast Fourier Transform (FFT & Spectrum Analysis)</h3>
           <p class="text-xs leading-relaxed mb-3">
-            Untuk memvisualisasikan spektrum sinyal suara masukan \( X[k] \) dan keluaran \( Y[k] \), dilakukan
-            transformasi dari domain waktu ke domain frekuensi menggunakan algoritma Discrete Fourier Transform (DFT)
-            cepat berukuran \( N = 1024 \) titik:
+            To visualize the input \( X[k] \) and output \( Y[k] \) audio spectra, the time-domain signal is transformed
+            into the frequency domain using a \( N = 1024 \)-point Fast DFT:
           </p>
-          <div class="bg-slate-900 p-3 rounded-lg font-mono text-center text-violet-300 text-sm overflow-x-auto">
-            X[k] = ∑ [n = 0 sampai N-1] x[n] · e^(-j · 2π · k · n / N)
+          <div class="bg-slate-100 p-3 rounded-lg font-mono text-center text-violet-700 dark:bg-slate-900 dark:text-violet-300 text-sm overflow-x-auto">
+            X[k] = ∑ [n = 0 to N-1] x[n] · e^(-j · 2π · k · n / N)
           </div>
-          <p class="text-xs text-slate-300 mt-3 mb-2">
-            Besaran magnitudo spektrum (dalam satuan desibel/dB) yang digambar pada canvas:
+          <p class="text-xs text-slate-600 dark:text-slate-300 mt-3 mb-2">
+            Spectral magnitude (in decibels) drawn on the canvas:
           </p>
-          <div class="bg-slate-900 p-3 rounded-lg font-mono text-center text-violet-300 text-sm overflow-x-auto">
+          <div class="bg-slate-100 p-3 rounded-lg font-mono text-center text-violet-700 dark:bg-slate-900 dark:text-violet-300 text-sm overflow-x-auto">
             |X[k]| = √( Re(X[k])² + Im(X[k])² ), &nbsp; dB[k] = 20 · log₁₀(|X[k]|)
           </div>
         </div>
 
         <!-- 4. Formant Shaping -->
-        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
-          <h3 class="font-bold text-amber-400 text-base mb-2">4. DSP Formant Shaping (Pemodelan Suara Vokal)</h3>
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 dark:bg-slate-950 dark:border-slate-800">
+          <h3 class="font-bold text-amber-600 dark:text-amber-400 text-base mb-2">4. DSP Formant Shaping (Vocal Tract Modeling)</h3>
           <p class="text-xs leading-relaxed">
-            Saluran vokal manusia dimodelkan sebagai filter akustik dengan frekuensi resonansi alami (formants \( F_1,
-            F_2, F_3 \)). Modifikasi pitch dan bobot penguatan pita formant tertentu memungkinkan transformasi timbre
-            suara dari satu karakter ke karakter lainnya tanpa memerlukan inferensi neural network yang berat.
+            The human vocal tract is modeled as an acoustic filter with natural resonance frequencies (formants \( F_1,
+            F_2, F_3 \)). Pitch modification plus targeted formant-band gain lets the timbre shift from one character
+            to another without heavy neural-network inference.
           </p>
         </div>
 
         <!-- 5. Time-Domain Pitch Shifting -->
-        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
-          <h3 class="font-bold text-pink-400 text-base mb-2">5. Time-Domain Pitch Shifting (Crossfade Dual Delay Line /
-            PSOLA)</h3>
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 dark:bg-slate-950 dark:border-slate-800">
+          <h3 class="font-bold text-pink-600 dark:text-pink-400 text-base mb-2">5. Time-Domain Pitch Shifting (Crossfade Dual Delay Line / PSOLA)</h3>
           <p class="text-xs leading-relaxed mb-3">
-            Untuk mengubah nada suara (misal pria ke wanita \( \times 1.40 \)) secara real-time tanpa mengubah
-            tempo/kecepatan, digunakan dua garis tunda yang dibaca dengan kemiringan berlawanan fasa lalu di-crossfade
-            dengan jendela segitiga:
+            To shift pitch in real time (e.g. male → female \( \times 1.40 \)) without changing tempo, two delay lines are
+            read at opposite phases and crossfaded with a triangular window:
           </p>
           <div
-            class="bg-slate-900 p-3 rounded-lg font-mono text-center text-pink-300 text-xs sm:text-sm overflow-x-auto">
+            class="bg-slate-100 p-3 rounded-lg font-mono text-center text-pink-700 dark:bg-slate-900 dark:text-pink-300 text-xs sm:text-sm overflow-x-auto">
             f_out = R · f_in &nbsp;|&nbsp; slope = 1 - R &nbsp;|&nbsp; y[n] = 1.4 · [g₁(t)·x_d1(t) + g₂(t)·x_d2(t)]
           </div>
           <p class="text-xs text-slate-400 mt-2">
-            Dengan rasio \( R = 1.40 \), frekuensi dasar \( f_0 \) vokal pria (~120–140 Hz) digeser ke kisaran vokal
-            perempuan (~170–195 Hz).
+            With ratio \( R = 1.40 \), the male fundamental \( f_0 \) (~120–140 Hz) is shifted into the female range
+            (~170–195 Hz).
           </p>
         </div>
 
@@ -606,25 +608,137 @@
 
       <div class="mt-6 flex justify-end">
         <button id="btnCloseModalBtn"
-          class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs border border-slate-700">
-          Tutup Jendela Teori
+          class="px-5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-white dark:border-slate-700">
+          Close Theory Modal
         </button>
       </div>
     </div>
   </div>
 
   <!-- Footer -->
-  <footer class="border-t border-slate-800/80 bg-slate-950 py-4 text-center text-xs text-slate-500">
+  <footer class="border-t border-slate-200/80 dark:border-slate-800/80 bg-white py-4 text-center text-xs text-slate-500 dark:bg-slate-950">
     Web Voice Changer & Equalizer
   </footer>
 
   <!-- Scripts -->
   <script src="js/dsp-engine.js"></script>
   <script src="js/equalizer.js"></script>
-  <script src="js/effects.js"></script>
-  <script src="js/visualizer.js"></script>
-  <script src="js/recorder.js"></script>
-  <script src="js/app.js"></script>
-</body>
+    <script src="js/effects.js"></script>
+    <script src="js/visualizer.js"></script>
+    <script src="js/recorder.js"></script>
+    <script src="js/app.js"></script>
+
+    <!-- Audio Worker Source Code (injected at runtime) -->
+    <script id="audio-worker" type="text/js-worker">/**
+ * Audio Worklet Processor
+ * Processor modern untuk low-latency audio processing
+ */
+class VoiceProcessor extends AudioWorkletProcessor {
+  constructor() {
+    super();
+
+    // Store global state
+    this.pitchFactor = 1.0;
+    this.enabled = false;
+    this.hfeEnabled = false;
+    this.bodyGain = 0;
+    this.scoopGain = 0;
+    this.formantGain = 0;
+    this.sparkleGain = 0;
+    this.airGain = 0;
+
+    // Ring buffer + grain state
+    this.L = 32768;
+    this.W = 2048;
+    this.buffer = new Float32Array(this.L);
+    this.writeIndex = 0;
+    this.writeAbs = 0;
+    this.outAbs = 0;
+    this.grains = [];
+
+    // Parameter pesan dari main thread
+    this.port.onmessage = (e) => {
+      const d = e.data || {};
+      if (d.pitchFactor !== undefined) this.pitchFactor = d.pitchFactor;
+      if (d.hfeEnabled !== undefined) this.hfeEnabled = d.hfeEnabled;
+      if (d.bodyGain !== undefined) this.bodyGain = d.bodyGain;
+      if (d.scoopGain !== undefined) this.scoopGain = d.scoopGain;
+      if (d.formantGain !== undefined) this.formantGain = d.formantGain;
+      if (d.sparkleGain !== undefined) this.sparkleGain = d.sparkleGain;
+      if (d.airGain !== undefined) this.airGain = d.airGain;
+    };
+  }
+
+  process(inputs, outputs) {
+    const input = inputs[0];
+    const output = outputs[0];
+
+    if (!input || !input[0]) return true;
+
+    const inputData = input[0];
+    const outputData = output[0];
+    const L = this.L;
+    const W = this.W;
+    const buf = this.buffer;
+
+    // Bila tanpa perubahan pitch/gain, salin langsung (bypass)
+    if (this.pitchFactor === 1.0 && this.bodyGain === 0 && this.scoopGain === 0 &&
+        this.formantGain === 0 && this.sparkleGain === 0 && this.airGain === 0) {
+      for (let n = 0; n < inputData.length; n++) {
+        buf[this.writeIndex] = inputData[n];
+        this.writeIndex = (this.writeIndex + 1) % L;
+        this.writeAbs++;
+        this.outAbs++;
+        outputData[n] = inputData[n];
+      }
+      return true;
+    }
+
+    const pitchFactor = this.pitchFactor;
+    const dB = (g) => Math.pow(10, g / 20);
+    const H = W / 2;
+
+    for (let n = 0; n < inputData.length; n++) {
+      // Tulis sampel terbaru ke buffer cincin
+      buf[this.writeIndex] = inputData[n];
+
+      // Mulai grain baru tiap H sampel output
+      if (this.outAbs % H === 0) {
+        this.grains.push({ start: this.writeAbs - W * pitchFactor, phase: 0 });
+      }
+
+      // Jumlahkan grain aktif (Hann OLA) — baca dari masa lalu, resample sesuai pitch
+      let outputSample = 0;
+      for (let gi = this.grains.length - 1; gi >= 0; gi--) {
+        const gr = this.grains[gi];
+        const win = 0.5 * (1 - Math.cos((2 * Math.PI * gr.phase) / W));
+        const inAbs = gr.start + gr.phase * pitchFactor;
+        const i0 = ((Math.floor(inAbs) % L) + L) % L;
+        const i1 = (i0 + 1) % L;
+        const frac = inAbs - Math.floor(inAbs);
+        outputSample += win * (buf[i0] + (buf[i1] - buf[i0]) * frac);
+        gr.phase++;
+        if (gr.phase >= W) this.grains.splice(gi, 1);
+      }
+
+      if (this.bodyGain !== 0) outputSample *= dB(this.bodyGain);
+      if (this.scoopGain !== 0) outputSample *= dB(this.scoopGain);
+      if (this.formantGain !== 0) outputSample *= dB(this.formantGain);
+      if (this.sparkleGain !== 0) outputSample *= dB(this.sparkleGain);
+      if (this.airGain !== 0) outputSample *= dB(this.airGain);
+
+      outputData[n] = outputSample;
+
+      this.writeIndex = (this.writeIndex + 1) % L;
+      this.writeAbs++;
+      this.outAbs++;
+    }
+
+    return true;
+  }
+}
+
+registerProcessor('audio-processor', VoiceProcessor);</script>
+  </body>
 
 </html>

@@ -4,12 +4,35 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Instansiasi Engine Utama
+  // 0. Toggle Light / Dark Theme (persisted to localStorage)
+  const btnThemeToggle = document.getElementById('btnThemeToggle');
+  const labelTheme = document.getElementById('labelTheme');
+
+  const applyTheme = (theme) => {
+    document.documentElement.classList.remove('light', 'dark');
+    document.documentElement.classList.add(theme);
+    if (labelTheme) labelTheme.textContent = theme === 'dark' ? 'Dark Theme' : 'Light Theme';
+    try { localStorage.setItem('voicechanger-theme', theme); } catch (e) {}
+    // The visualizer reads the CSS var each draw, so no loop restart needed
+  };
+
+  let savedTheme = 'light';
+  try { savedTheme = localStorage.getItem('voicechanger-theme') || 'light'; } catch (e) {}
+  applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+
+  if (btnThemeToggle) {
+    btnThemeToggle.addEventListener('click', () => {
+      const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+      applyTheme(next);
+    });
+  }
+
+  // 1. Instantiate Main Engine
   const dsp = new DSPEngine();
   const visualizer = new SpectrumVisualizer('canvasInputSpectrum', 'canvasOutputSpectrum');
   let recorder = null;
 
-  // 2. Referensi Elemen DOM
+  // 2. DOM Element References
   // Audio Input Controls
   const btnMicToggle = document.getElementById('btnMicToggle');
   const labelMic = document.getElementById('labelMic');
@@ -73,7 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let isMicActive = false;
 
   // -------------------------------------------------------------
-  // Inisialisasi Audio Context & Visualizer Hook
+  // Audio Context & Visualizer Init
   // -------------------------------------------------------------
   async function ensureEngineReady() {
     if (!dsp.isInitialized) {
@@ -95,20 +118,20 @@ document.addEventListener('DOMContentLoaded', () => {
         await ensureEngineReady();
         await dsp.startMic();
         isMicActive = true;
-        labelMic.textContent = 'Nonaktifkan Live Mic';
+        labelMic.textContent = 'Disable Live Mic';
         btnMicToggle.className =
           'flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-semibold text-sm bg-rose-600 hover:bg-rose-500 text-white transition flex items-center justify-center gap-2 shadow-lg shadow-rose-600/20';
         engineStatusText.textContent = 'Live Mic Aktif';
       } else {
         dsp.stopMic();
         isMicActive = false;
-        labelMic.textContent = 'Aktifkan Live Mic';
+        labelMic.textContent = 'Enable Live Mic';
         btnMicToggle.className =
           'flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-semibold text-sm bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20';
         engineStatusText.textContent = 'Standby';
       }
     } catch (err) {
-      alert('Izin akses mikrofon ditolak atau tidak ditemukan mikrofon.');
+      alert('Microphone access denied or no microphone found.');
     }
   });
 
@@ -129,31 +152,31 @@ document.addEventListener('DOMContentLoaded', () => {
       fileNameDisplay.textContent = file.name;
       fileControls.classList.remove('hidden');
 
-      engineStatusText.textContent = 'Memuat audio file...';
+      engineStatusText.textContent = 'Loading audio file...';
       await dsp.loadAudioFile(file);
-      engineStatusText.textContent = `File siap: ${file.name}`;
+      engineStatusText.textContent = `File ready: ${file.name}`;
 
       // Otomatis putar
       playAudio();
     } catch (err) {
-      alert('Gagal membaca file audio: ' + err.message);
+      alert('Failed to read audio file: ' + err.message);
     }
   });
 
   function playAudio() {
     dsp.playAudioFile(() => {
       iconPlay.innerHTML = '<path d="M8 5v14l11-7z" />';
-      engineStatusText.textContent = 'Pemutaran selesai';
+      engineStatusText.textContent = 'Playback finished';
     });
     iconPlay.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
-    engineStatusText.textContent = 'Memutar File Audio (Looping)';
+    engineStatusText.textContent = 'Playing Audio File (Looping)';
   }
 
   btnPlayFile.addEventListener('click', () => {
     if (dsp.isFilePlaying) {
       dsp.stopAudioFile();
       iconPlay.innerHTML = '<path d="M8 5v14l11-7z" />';
-      engineStatusText.textContent = 'Audio Dihentikan';
+      engineStatusText.textContent = 'Audio stopped';
     } else {
       playAudio();
     }
@@ -162,7 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
   btnStopFile.addEventListener('click', () => {
     dsp.stopAudioFile();
     iconPlay.innerHTML = '<path d="M8 5v14l11-7z" />';
-    engineStatusText.textContent = 'Audio Dihentikan';
+    engineStatusText.textContent = 'Audio stopped';
   });
 
   // -------------------------------------------------------------
@@ -194,11 +217,11 @@ document.addEventListener('DOMContentLoaded', () => {
         pitchFactorVal.textContent = `×${factor.toFixed(2)}`;
       }
 
-      console.log('[Preset Aktif]:', preset);
+      console.log('[Active Preset]:', preset);
     });
   });
 
-  // Listener interaktif untuk slider fine-tune pitch shifter
+  // Interactive listener for pitch shifter fine-tune slider
   if (sliderPitchFactor) {
     sliderPitchFactor.addEventListener('input', async (e) => {
       await ensureEngineReady();
@@ -271,24 +294,24 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // -------------------------------------------------------------
-  // Audio Recorder (Rekam Output)
+  // Audio Recorder (Record Output)
   // -------------------------------------------------------------
   btnRecordToggle.addEventListener('click', async () => {
     await ensureEngineReady();
 
     if (!recorder.isRecording) {
-      // Mulai Rekam
+      // Start Recording
       recorder.start();
       btnRecordToggle.parentElement.classList.add('recording-active');
-      labelRecord.textContent = 'Stop Merekam';
+      labelRecord.textContent = 'Stop Recording';
       btnRecordToggle.className =
         'px-4 py-2.5 rounded-xl font-semibold text-sm bg-rose-700 text-white transition flex items-center gap-2 shadow-lg shadow-rose-600/30 ring-2 ring-rose-400';
       btnDownloadRecord.classList.add('hidden');
     } else {
-      // Berhenti Rekam
+      // Stop Recording
       const result = await recorder.stop();
       btnRecordToggle.parentElement.classList.remove('recording-active');
-      labelRecord.textContent = 'Rekam Output';
+      labelRecord.textContent = 'Record Output';
       btnRecordToggle.className =
         'px-4 py-2.5 rounded-xl font-semibold text-sm bg-rose-600/90 hover:bg-rose-500 text-white transition flex items-center gap-2 shadow-lg shadow-rose-600/20';
 
@@ -301,7 +324,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // -------------------------------------------------------------
-  // Teori & Rumus Modal Toggle (Optional)
+  // Theory Modal Toggle (Optional)
   // -------------------------------------------------------------
   const openModal = () => modalTeori && modalTeori.classList.remove('hidden');
   const closeModal = () => modalTeori && modalTeori.classList.add('hidden');

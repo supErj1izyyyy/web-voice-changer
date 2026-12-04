@@ -8,3 +8,6 @@ Thumbs.db
 .env.local
 *.log
 audio-effect-and-equalizer-web-app.html
+
+# Hasil tes browser (WAV + profil Chrome sementara)
+test/out/

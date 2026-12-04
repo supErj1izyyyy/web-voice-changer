@@ -88,7 +88,7 @@ class DSPEngine {
     this.masterGain.connect(this.recordingDestination);
 
     this.isInitialized = true;
-    console.log('[DSPEngine] AudioContext berhasil diinisialisasi:', this.audioCtx.sampleRate, 'Hz');
+    console.log('[DSPEngine] AudioContext initialized:', this.audioCtx.sampleRate, 'Hz');
   }
 
   /**
@@ -126,7 +126,7 @@ class DSPEngine {
       this.micNoiseGateNode.connect(this.sourceSplitter);
       return true;
     } catch (err) {
-      console.error('[DSPEngine] Gagal mengakses mikrofon:', err);
+      console.error('[DSPEngine] Failed to access microphone:', err);
       throw err;
     }
   }
